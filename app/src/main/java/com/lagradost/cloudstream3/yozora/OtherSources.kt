@@ -45,13 +45,17 @@ object OtherSources {
         context: Context, names: List<String>, kind: TitleKind, year: Int?, except: Set<String> = emptySet()
     ): Pair<TitleGroup?, List<TitleGroup>> {
         val sources = context.filterProviderByPreferredMedia(hasHomePageIsRequired = false).filter { it.name !in except }
-        val merger = TitleMerger()
-        fun match() = findMatch(synchronized(merger) { merger.list }, names, kind, year)
+        // It may stand under its Arabic or Japanese name in another source
+        val work = withTimeoutOrNull(8_000) { OneName.work(names.first()) }?.takeIf { work -> names.any(work::isCalled) && work.fits(kind) }
+        val season = cleanTitle(names.first()).season
+        val merger = TitleMerger(work)
+        val called = if (work == null) names else names + if (season == null) work.name else "${work.name} Season $season"
+        fun match() = findMatch(synchronized(merger) { merger.list }, called, kind, year)
 
         // The code of a source may not stop when asked, so it does not run in our own scope
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {
-            for (name in names) {
+            for (name in (names.map { cleanTitle(it).name } + work?.searchNames.orEmpty()).distinctBy(::plainKey)) {
                 val jobs = sources.map { api ->
                     scope.launch {
                         val found = withTimeoutOrNull(SEARCH_TIME) { APIRepository(api).search(name, 1) }

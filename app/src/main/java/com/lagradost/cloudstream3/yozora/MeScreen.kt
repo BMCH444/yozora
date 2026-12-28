@@ -112,7 +112,6 @@ fun MeScreen() {
             ) { SwitchRow(YozoraPrefs.incognito, R.string.yz_incognito, R.string.yz_incognito_text) }
             Spacer(Modifier.height(10.dp))
             MeRow(R.drawable.yz_clock, R.string.yz_stats, R.string.yz_stats_text) { sheet = MeSheet.Stats }
-            MeRow(R.drawable.yz_download, R.string.title_downloads) { activity.navigate(R.id.navigation_downloads) }
             MeRow(R.drawable.yz_extension, R.string.yz_sources_title, R.string.yz_sources_text) {
                 activity.navigate(R.id.navigation_settings_extensions)
             }
@@ -278,5 +277,6 @@ private fun LookSheet(theme: PreferenceData<String>, color: PreferenceData<Strin
                 )
             }
         }
+        SwitchRow(YozoraPrefs.oneName, R.string.yz_one_name, R.string.yz_one_name_text)
     }
 }

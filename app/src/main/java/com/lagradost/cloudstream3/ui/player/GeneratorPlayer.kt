@@ -136,6 +136,8 @@ import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.result.getId
 import com.lagradost.cloudstream3.utils.DOWNLOAD_HEADER_CACHE
 import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
+import com.lagradost.cloudstream3.yozora.MyLibrary
+import com.lagradost.cloudstream3.yozora.OneName
 import com.lagradost.cloudstream3.yozora.OtherSources
 import com.lagradost.cloudstream3.yozora.SleepTimer
 import com.lagradost.cloudstream3.yozora.SmartDownloads
@@ -436,6 +438,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         if (seconds <= 0) return
         watchedMillis -= seconds * 1000
         WatchStats.addSeconds(titleLines().first, seconds)
+        if (seconds >= 5) MyLibrary.watched(viewModel.state.generatorState?.response, currentMeta)
     }
 
     /** The video is closed now, so a downloaded one can go. */
@@ -530,7 +533,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                         }
 
                         else -> null
-                    } ?: "Unknown"
+                    }?.let { if (isLayout(PHONE)) OneName.now(it) else it } ?: "Unknown"
                 }
 
                 override fun createCurrentContentIntent(player: Player): PendingIntent? {
@@ -2338,6 +2341,7 @@ class GeneratorPlayer : FullScreenPlayer() {
             }
         }
         context?.let { ctx ->
+            if (isLayout(PHONE)) headerName = headerName?.let { OneName.now(it, tvType) }
             //Generate video title
             val playerVideoTitle = if (headerName != null) {
                 (headerName + if (tvType.isEpisodeBased() && episode != null) if (season == null) " - ${
@@ -2378,7 +2382,7 @@ class GeneratorPlayer : FullScreenPlayer() {
             episode?.let { getString(R.string.yz_episode_number, it) },
             name?.takeIf { it != header }
         ).joinToString(" · ")
-        return (header ?: name.orEmpty()) to details
+        return OneName.now(header ?: name.orEmpty(), (meta as? ResultEpisode)?.tvType ?: (meta as? ExtractorUri)?.tvType) to details
     }
 
     private fun setTwoLineTitle() {

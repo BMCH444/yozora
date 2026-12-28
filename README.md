@@ -15,7 +15,9 @@ A video app for Android, based on [CloudStream](https://github.com/recloudstream
 Everything CloudStream does, with Yozora's own look:
 
 * Extensions, bookmarks, downloads, subtitles and Chromecast.
-* Films, series, anime and more in one place, genres, and one search over all sources.
+* Films, series, anime and more in one place, genres, and one search over all sources, in any language.
+* One name for a title, whatever each source calls it.
+* A library with your lists, your own collections, history and downloads.
 * Watch upright with the episodes under the video. Dead and slow links are changed by themselves.
 * A night-blue theme, next to all of CloudStream's themes.
 * No ads and no tracking.

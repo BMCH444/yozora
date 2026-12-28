@@ -16,7 +16,7 @@
     <string name="yz_details">التفاصيل</string>
     <string name="yz_remove_from_here">إزالة من هذه القائمة</string>
     <string name="yz_watch">شاهد</string>
-    <string name="yz_my_list">قائمتي</string>
+    <string name="yz_my_list">مكتبتي</string>
     <string name="yz_episode_number">الحلقة %d</string>
     <string name="yz_minutes_left">بقيت %d د</string>
     <string name="yz_minutes">%d د</string>
@@ -35,7 +35,7 @@
     <string name="yz_find_elsewhere">ابحث في كل المصادر</string>
     <string name="yz_favorite">أضف إلى المفضلة</string>
     <string name="yz_unfavorite">إزالة من المفضلة</string>
-    <string name="yz_remove_from_list">إزالة من قائمتي</string>
+    <string name="yz_remove_from_list">إزالة من مكتبتي</string>
     <string name="yz_download_best">حمّل الآن</string>
     <string name="yz_choose_quality">اختر الجودة</string>
     <string name="yz_download_choose">تحميل مع اختيار الجودة</string>
@@ -71,7 +71,7 @@
     <string name="yz_nothing_found_text">تحقق من الكتابة أو جرّب الاسم الأصلي.</string>
     <string name="yz_choose_list">اختر القائمة</string>
     <string name="yz_library_empty">قائمتك فارغة</string>
-    <string name="yz_library_empty_text">اضغط «قائمتي» في أي فيلم أو مسلسل لتجده هنا.</string>
+    <string name="yz_library_empty_text">اضغط «مكتبتي» في أي فيلم أو مسلسل لتجده هنا.</string>
     <string name="yz_storage">التحميلات %1$s، المتاح %2$s</string>
     <string name="yz_downloading">قيد التحميل</string>
     <string name="yz_on_phone">على هاتفك</string>
@@ -226,5 +226,49 @@
         <item quantity="few">أنهيت %d</item>
         <item quantity="many">أنهيت %d</item>
         <item quantity="other">أنهيت %d</item>
+    </plurals>
+    <string name="yz_season_number">الموسم %d</string>
+    <string name="yz_last_season">الموسم الأخير</string>
+    <string name="yz_search_library">ابحث في مكتبتك</string>
+    <string name="yz_titles">عنوان</string>
+    <string name="yz_hours">%d س</string>
+    <string name="yz_this_week">هذا الأسبوع</string>
+    <string name="yz_shelves">قوائمي</string>
+    <string name="yz_history">السجل</string>
+    <string name="yz_history_empty">لم تشاهد شيئًا بعد</string>
+    <string name="yz_history_empty_text">ما تشاهده يظهر هنا لتجده بسهولة.</string>
+    <string name="yz_clear_history">مسح السجل</string>
+    <string name="yz_clear_history_text">تبقى قوائمك ومكان توقفك في كل حلقة.</string>
+    <string name="yz_forget">إزالة من السجل</string>
+    <string name="yz_today">اليوم</string>
+    <string name="yz_pick">ماذا أشاهد؟</string>
+    <string name="yz_pick_text">يختار لك عنوانًا من قوائمك</string>
+    <string name="yz_another">عنوان آخر</string>
+    <string name="yz_collections">مجموعاتي</string>
+    <string name="yz_collections_text">أنشئ قوائمك الخاصة، مثل «مع العائلة» أو «لعطلة الأسبوع».</string>
+    <string name="yz_collection_empty">هذه المجموعة فارغة</string>
+    <string name="yz_collection_hint">اسم المجموعة</string>
+    <string name="yz_new_collection">مجموعة جديدة</string>
+    <string name="yz_new">جديدة</string>
+    <string name="yz_add_to_collection">إضافة إلى مجموعة</string>
+    <string name="yz_delete_collection">حذف هذه المجموعة</string>
+    <string name="yz_delete_collection_text">ستُحذف «%s». تبقى عناوينها في قوائمك الأخرى.</string>
+    <string name="yz_delete">حذف</string>
+    <string name="yz_keep">إبقاء</string>
+    <string name="yz_rename">تغيير الاسم</string>
+    <string name="yz_save">حفظ</string>
+    <string name="yz_recently_added">أضيفت مؤخرًا</string>
+    <string name="yz_change_view">ملصقات أو صفوف</string>
+    <string name="yz_move_to">نقل إلى</string>
+    <string name="yz_unfollow">إيقاف الإشعارات</string>
+    <string name="yz_one_name">اسم موحّد في كل مكان</string>
+    <string name="yz_one_name_text">يعرض الاسم الأصلي للعنوان مهما سمّاه المصدر. الأسماء من TMDB وKitsu.</string>
+    <plurals name="yz_title_count">
+        <item quantity="zero">لا عناوين</item>
+        <item quantity="one">عنوان واحد</item>
+        <item quantity="two">عنوانان</item>
+        <item quantity="few">%d عناوين</item>
+        <item quantity="many">%d عنوانًا</item>
+        <item quantity="other">%d عنوان</item>
     </plurals>
 </resources>

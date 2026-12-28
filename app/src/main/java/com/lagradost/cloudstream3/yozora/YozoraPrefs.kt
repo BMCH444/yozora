@@ -28,6 +28,10 @@ class YozoraSwitch(private val key: String, private val default: Boolean) {
 object YozoraPrefs {
     /** While it is on, nothing that is watched or searched is written down. */
     val incognito = YozoraSwitch("yz_incognito", false)
+
+    /** The same name for a title everywhere, whatever each source calls it. */
+    val oneName = YozoraSwitch("yz_one_name", true)
+    val libraryAsRows = YozoraSwitch("yz_library_rows", false)
     val switchSlowLinks = YozoraSwitch("yz_switch_slow_links", true)
     val startFullscreen = YozoraSwitch("yz_start_fullscreen", false)
     val downloadOnWifiOnly = YozoraSwitch("yz_download_wifi_only", false)

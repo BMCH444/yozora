@@ -456,6 +456,7 @@ data class ExtractedTrailerData(
 
 class ResultViewModel2 : ViewModel() {
     private var currentResponse: LoadResponse? = null
+    val currentType: TvType? get() = currentResponse?.type
     var EPISODE_RANGE_SIZE: Int = 20
     fun clear() {
         currentResponse = null

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,61 +50,46 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.R
-import com.lagradost.cloudstream3.mvvm.Resource
-import com.lagradost.cloudstream3.ui.search.SearchViewModel
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 
 @Composable
-fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
+fun SearchScreen(model: TitleSearch, takeQuery: () -> String?) {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val focus = LocalFocusManager.current
 
-    val history by model.currentHistory.watch(emptyList()) { it.orEmpty().toList() }
-    val suggestions by model.searchSuggestions.watch(emptyList()) { it.orEmpty().toList() }
-    val loading by model.searchResponse.watch(false) { it is Resource.Loading }
-
-    var typed by rememberSaveable { mutableStateOf("") }
-    var searched by rememberSaveable { mutableStateOf("") }
-    var filter by rememberSaveable { mutableStateOf<Category?>(null) }
+    val typed = model.typed
+    val searched = model.searched
+    val groups = model.groups
+    val loading = model.loading
+    var filter by rememberSaveable(searched) { mutableStateOf<Category?>(null) }
     val browse = viewModel<BrowseModel>(activity as ComponentActivity)
     var browsing by rememberSaveable { mutableStateOf<String?>(null) }
-
-    val groups by model.currentSearch.watch(emptyList()) { bySource ->
-        mergeResults(model.lastQuery.orEmpty(), bySource.orEmpty().values.map { it.list.toList() })
-    }
     val sources = remember { context.filterProviderByPreferredMedia(hasHomePageIsRequired = false) }
     val hasSources = sources.isNotEmpty()
 
     fun search(text: String) {
-        val query = text.trim()
-        if (query.isEmpty()) return
-        typed = query
+        if (text.isBlank()) return
         browsing = null
-        searched = query
-        filter = null
         focus.clearFocus()
-        model.clearSuggestions()
-        model.searchAndCancel(
-            query, context.filterProviderByPreferredMedia(hasHomePageIsRequired = false).map { it.name }.toSet()
-        )
+        model.search(context, text)
     }
 
-    fun clear() {
-        typed = ""
-        searched = ""
-        model.clearSearch()
-        model.clearSuggestions()
-        model.updateHistory()
-    }
+    fun clear() = model.clear()
 
     LaunchedEffect(Unit) {
         browse.forgetEmpty()
+        model.reloadHistory()
         takeQuery()?.let { search(it) }
+    }
+    LaunchedEffect(Unit) {
+        YozoraNav.again.collect {
+            browsing = null
+            clear()
+        }
     }
     BackHandler(searched.isNotEmpty() || typed.isNotEmpty()) { clear() }
 
@@ -117,14 +103,14 @@ fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
                 YzIcon(R.drawable.yz_search, Modifier.padding(start = 16.dp, end = 12.dp), 22.dp, mutedColor)
                 BasicTextField(
                     typed,
-                    { typed = it; model.fetchSuggestions(it) },
-                    Modifier.weight(1f), singleLine = true,
+                    model::type,
+                    Modifier.weight(1f).fillMaxHeight(), singleLine = true,
                     textStyle = TextStyle(MaterialTheme.colorScheme.onBackground, 16.sp),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { search(typed) }),
                     decorationBox = { field ->
-                        Box(contentAlignment = Alignment.CenterStart) {
+                        Box(Modifier.fillMaxSize(), Alignment.CenterStart) {
                             if (typed.isEmpty()) Text(
                                 stringResource(R.string.yz_search_hint), color = mutedColor, fontSize = 16.sp, maxLines = 1
                             )
@@ -144,28 +130,22 @@ fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
                 ) { activity.navigate(R.id.navigation_settings_extensions) }
 
                 typed != searched && typed.isNotBlank() -> LazyColumn(Modifier.padding(top = 8.dp)) {
-                    items(suggestions) { TextRow(it, R.drawable.yz_search) { search(it) } }
+                    items(model.suggestions) { TextRow(it, R.drawable.yz_search) { search(it) } }
                 }
 
                 searched.isEmpty() -> LazyColumn(Modifier.padding(top = 8.dp), contentPadding = listPadding) {
-                    if (history.isNotEmpty()) item {
+                    if (model.history.isNotEmpty()) item(key = "recent") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SectionTitle(stringResource(R.string.yz_recent), Modifier.weight(1f))
                             Text(
                                 stringResource(R.string.yz_clear_all),
-                                Modifier.padding(end = 8.dp).clip(CardShape).clickable {
-                                    history.forEach { removeKey(it.key) }
-                                    model.updateHistory()
-                                }.padding(12.dp),
+                                Modifier.padding(end = 8.dp).clip(CardShape).clickable { model.forgetAll() }.padding(12.dp),
                                 color = accentText, fontSize = 14.sp
                             )
                         }
                     }
-                    items(history.take(5), key = { it.key }) { item ->
-                        TextRow(item.searchText, R.drawable.yz_clock, onRemove = {
-                            removeKey(item.key)
-                            model.updateHistory()
-                        }) { search(item.searchText) }
+                    items(model.history.take(8), key = { it.key }) { item ->
+                        TextRow(item.searchText, R.drawable.yz_clock, onRemove = { model.forget(item) }) { search(item.searchText) }
                     }
                     browseCards(sources) {
                         focus.clearFocus()
@@ -254,7 +234,8 @@ private fun ResultRow(group: TitleGroup, onClick: () -> Unit) {
         Poster(best.posterUrl, best.posterHeaders, "", Modifier.width(66.dp).aspectRatio(2f / 3f), showName = false)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                group.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                listOfNotNull(oneName(group.name, group.best.type, group.year), seasonText(group.season, group.episode)).joinToString(" · "),
+                fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(

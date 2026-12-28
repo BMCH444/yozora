@@ -5,7 +5,6 @@ import com.lagradost.cloudstream3.MovieSearchResponse
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.TvSeriesSearchResponse
 import com.lagradost.cloudstream3.TvType
-import java.text.Normalizer
 
 /** One title, found in one or more sources. */
 data class TitleGroup(
@@ -13,8 +12,13 @@ data class TitleGroup(
     val year: Int?,
     val kind: TitleKind,
     val results: List<SearchResponse>,
+    val season: Int? = null,
+    val episode: Int? = null,
 ) {
-    val best: SearchResponse get() = results.firstOrNull { !it.posterUrl.isNullOrBlank() } ?: results.first()
+    /** The whole series before one that only has a season of it. */
+    val best: SearchResponse
+        get() = results.sortedBy { cleanTitle(it.name).season != null }.let { all -> all.firstOrNull { !it.posterUrl.isNullOrBlank() } ?: all.first() }
+    internal val key: String get() = keyOf(name, season, episode)
     val sourceCount: Int get() = results.distinctBy { it.apiName }.size
     val categories: Set<Category> get() = results.mapNotNull { Category.of(it.type) }.toSet()
 }
@@ -37,52 +41,45 @@ val SearchResponse.releaseYear: Int?
     } ?: YEAR.find(name)?.value?.trim('(', ')', '[', ']')?.toIntOrNull()
 
 private val YEAR = Regex("""[(\[](19|20)\d{2}[)\]]""")
-private val MARKS = Regex("""\p{Mn}+""")
-private val TAGS = Regex("""[(\[]\s*(dub|sub|dubbed|subbed|مترجم|مدبلج)[^)\]]*[)\]]""")
-private val LEADING = Regex("""^(فيلم|مسلسل|انمي|برنامج)\s+""")
-private val TRAILING = Regex("""\s+(مترجم|مترجمه|مدبلج|مدبلجه|اون لاين|كامل)$""")
-private val NOT_TEXT = Regex("""[^\p{L}\p{N}]+""")
 
 /** The same title is written differently by each source, so compare a cleaned up version of it. */
-fun titleKey(name: String): String {
-    var text = Normalizer.normalize(name.lowercase(), Normalizer.Form.NFD).replace(MARKS, "")
-        .replace(Regex("[أإآٱ]"), "ا").replace('ة', 'ه').replace('ى', 'ي').replace("ـ", "")
-        .replace(TAGS, " ").replace(YEAR, " ").replace("&", " and ")
-        .replace(NOT_TEXT, " ").trim()
-    text = text.replace(LEADING, "")
-    while (true) {
-        val shorter = text.replace(TRAILING, "")
-        if (shorter == text) break
-        text = shorter
-    }
-    return text.trim().ifEmpty { name.lowercase().trim() }
-}
+fun titleKey(name: String): String = cleanTitle(name).let { keyOf(it.name, it.season, it.episode) }
 
-private fun sameKind(a: TitleKind, b: TitleKind) = a == b || a == TitleKind.Other || b == TitleKind.Other
+/** The first season is often written just like the whole series. */
+internal fun keyOf(name: String, season: Int?, episode: Int?) =
+    plainKey(name) + (if (season != null && season != 1) " s$season" else "") + (if (episode != null) " e$episode" else "")
+
+/** An anime is a series too, and many sources only say that. */
+internal fun sameKind(a: TitleKind, b: TitleKind) = a == b || a == TitleKind.Other || b == TitleKind.Other ||
+        setOf(a, b) == setOf(TitleKind.Anime, TitleKind.Series)
 private fun sameYear(a: Int?, b: Int?) = a == null || b == null || kotlin.math.abs(a - b) <= 1
 
 /** Collects titles one by one and joins the ones that are the same. The order never changes. */
-class TitleMerger {
+class TitleMerger(private val work: Work? = null) {
     private val groups = ArrayList<TitleGroup>()
     private val places = HashMap<String, MutableList<Int>>()
 
     val list: List<TitleGroup> get() = groups.toList()
 
     fun add(item: SearchResponse) {
-        val sameName = places.getOrPut(titleKey(item.name)) { mutableListOf() }
+        val clean = cleanTitle(item.name)
         val kind = item.type.toKind()
-        val year = item.releaseYear
+        val year = item.releaseYear ?: clean.year
+        // The year of a later season is not the one the series began
+        val name = work?.takeIf { it.isCalled(item.name) && it.fits(kind) && (it.kind != TitleKind.Movie || sameYear(it.year, year)) }?.name
+            ?: OneName.known(clean, kind, year) ?: clean.name
+        val sameName = places.getOrPut(keyOf(name, clean.season, clean.episode)) { mutableListOf() }
         val at = sameName.firstOrNull { sameKind(groups[it].kind, kind) && sameYear(groups[it].year, year) }
         if (at == null) {
             sameName += groups.size
-            groups += TitleGroup(item.name, year, kind, listOf(item))
+            groups += TitleGroup(name, year, kind, listOf(item), clean.season, clean.episode)
             return
         }
         val old = groups[at]
         if (old.results.any { it.apiName == item.apiName && it.url == item.url }) return
         groups[at] = old.copy(
             year = old.year ?: year,
-            kind = if (old.kind == TitleKind.Other) kind else old.kind,
+            kind = if (old.kind == TitleKind.Other || kind == TitleKind.Anime) kind else old.kind,
             results = old.results + item
         )
     }
@@ -92,8 +89,8 @@ class TitleMerger {
  * Joins the results of all the sources into one list without repeated titles.
  * Titles closest to the [query] come first, then the order each source gave.
  */
-fun mergeResults(query: String, perSource: Collection<List<SearchResponse>>): List<TitleGroup> {
-    val merger = TitleMerger()
+fun mergeResults(query: String, perSource: Collection<List<SearchResponse>>, work: Work? = null): List<TitleGroup> {
+    val merger = TitleMerger(work)
     for (index in 0 until (perSource.maxOfOrNull { it.size } ?: 0)) {
         perSource.forEach { source -> source.getOrNull(index)?.let(merger::add) }
     }
@@ -102,6 +99,7 @@ fun mergeResults(query: String, perSource: Collection<List<SearchResponse>>): Li
     return merger.list.sortedBy {
         val key = titleKey(it.name)
         when {
+            work != null && it.name == work.name -> if (it.season == null || it.season == 1) -2 else -1
             key == wanted -> 0
             key.startsWith(wanted) -> 1
             key.contains(wanted) -> 2
@@ -114,7 +112,7 @@ fun mergeResults(query: String, perSource: Collection<List<SearchResponse>>): Li
 fun findMatch(groups: List<TitleGroup>, names: List<String>, kind: TitleKind, year: Int?): TitleGroup? {
     val keys = names.map(::titleKey).toSet()
     val same = groups.filter {
-        titleKey(it.name) in keys && looseKind(it.kind, kind) && sameYear(it.year, year)
+        it.key in keys && looseKind(it.kind, kind) && sameYear(it.year, year)
     }
     // The year is the only thing that tells remakes apart
     return same.firstOrNull { year != null && it.year == year } ?: same.firstOrNull()

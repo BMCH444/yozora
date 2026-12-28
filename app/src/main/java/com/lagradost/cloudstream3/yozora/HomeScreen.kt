@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -162,6 +163,7 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
                 if (resume.isNotEmpty()) item(key = "resume") {
                     SectionTitle(stringResource(R.string.continue_watching))
                     LazyRow(
+                        state = rowThatShowsTheNewest(resume.first().parentId),
                         contentPadding = PaddingValues(horizontal = ScreenPadding),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -263,7 +265,7 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
     }
 
     held?.let { item ->
-        Sheet(item.name, { held = null }) {
+        Sheet(item.oneName(), { held = null }) {
             SheetRow(stringResource(R.string.yz_details), icon = R.drawable.yz_film) {
                 held = null
                 activity.loadSearchResult(item)
@@ -312,7 +314,7 @@ private fun Hero(items: List<LoadResponse>, results: ResultViewModel2) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        item.name, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold,
+                        oneName(item.name, item.type, item.year), fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     val facts = listOfNotNull(item.year?.toString(), item.tags?.take(2)?.joinToString(" · ")?.ifBlank { null })
@@ -354,11 +356,11 @@ private fun Hero(items: List<LoadResponse>, results: ResultViewModel2) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ResumeCard(item: DataStoreHelper.ResumeWatchingResult, onHold: () -> Unit) {
+fun ResumeCard(item: DataStoreHelper.ResumeWatchingResult, modifier: Modifier = Modifier.width(230.dp), onHold: () -> Unit) {
     val view = LocalView.current
     val watched = item.watchPos?.takeIf { it.duration > 0 }
     Column(
-        Modifier.width(230.dp).clip(CardWithTextShape).combinedClickable(onLongClick = onHold) {
+        modifier.clip(CardWithTextShape).combinedClickable(onLongClick = onHold) {
             SearchHelper.handleSearchClickCallback(SearchClickCallback(SEARCH_ACTION_PLAY_FILE, view, -1, item))
         }
     ) {
@@ -370,7 +372,7 @@ private fun ResumeCard(item: DataStoreHelper.ResumeWatchingResult, onHold: () ->
             if (watched != null) WatchedBar(watched.position.toFloat() / watched.duration)
         }
         Text(
-            item.name, Modifier.padding(top = 8.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            item.oneName(), Modifier.padding(top = 8.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onBackground
         )
         val left = watched?.let { ((it.duration - it.position) / 60_000).toInt() }?.takeIf { it > 0 }
@@ -404,12 +406,22 @@ fun PosterRow(items: List<SearchResponse>, onEnd: () -> Unit = {}) {
     }
 }
 
+/** A row stays at the item that was seen first, so a new one before it would be hidden. */
 @Composable
-fun PosterCard(item: SearchResponse, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(CardWithTextShape).clickable(onClick = onClick)) {
-        Poster(item.posterUrl, item.posterHeaders, item.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+fun rowThatShowsTheNewest(first: Any?): LazyListState {
+    val state = rememberLazyListState()
+    LaunchedEffect(first) { state.scrollToItem(0) }
+    return state
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun PosterCard(item: SearchResponse, modifier: Modifier = Modifier, onHold: (() -> Unit)? = null, onClick: () -> Unit) {
+    val name = item.oneName()
+    Column(modifier.clip(CardWithTextShape).combinedClickable(onLongClick = onHold, onClick = onClick)) {
+        Poster(item.posterUrl, item.posterHeaders, name, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
         Text(
-            item.name, Modifier.padding(top = 6.dp, bottom = 2.dp), fontSize = 13.sp, maxLines = 1,
+            name, Modifier.padding(top = 6.dp, bottom = 2.dp), fontSize = 13.sp, maxLines = 1,
             overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onBackground
         )
     }

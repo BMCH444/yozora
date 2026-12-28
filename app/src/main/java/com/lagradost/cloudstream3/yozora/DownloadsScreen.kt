@@ -117,7 +117,7 @@ fun DownloadsScreen(model: DownloadViewModel) {
                     val single = header.child
                     val size = Formatter.formatShortFileSize(context, header.totalBytes)
                     MediaRow(
-                        header.data.name, header.data.poster, 2f / 3f,
+                        oneName(header.data.name, header.data.type), header.data.poster, 2f / 3f,
                         if (single != null) size
                         else pluralStringResource(R.plurals.yz_episodes, header.totalDownloads, header.totalDownloads) + " · " + size,
                         end = {
@@ -182,7 +182,7 @@ private fun QueueRow(item: DownloadObjects.DownloadQueueWrapper) {
     val number = episode?.episode ?: saved?.episode
     val isMovie = item.downloadItem?.isMovie ?: (number == null)
     MediaRow(
-        item.downloadItem?.resultName ?: saved?.mainName.orEmpty(), item.downloadItem?.resultPoster ?: saved?.poster, 2f / 3f,
+        oneName(item.downloadItem?.resultName ?: saved?.mainName.orEmpty()), item.downloadItem?.resultPoster ?: saved?.poster, 2f / 3f,
         listOfNotNull(
             number?.takeIf { !isMovie }?.let { stringResource(R.string.yz_episode_number, it) },
             if (state.progress > 0f) "${(state.progress * 100).toInt()}%" else stringResource(R.string.yz_waiting)
@@ -210,7 +210,7 @@ fun DownloadedEpisodesScreen(name: String, model: DownloadViewModel) {
 
     Page {
         Column {
-            PageHeader(name, { activity.goBack() })
+            PageHeader(oneName(name), { activity.goBack() })
             LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding) {
                 val list = episodes.orEmpty()
                 items(list, key = { it.data.id }) { child ->

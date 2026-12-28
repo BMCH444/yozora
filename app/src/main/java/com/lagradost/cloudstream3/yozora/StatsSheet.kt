@@ -99,7 +99,7 @@ fun StatsSheet(onClose: () -> Unit) {
             )
             week.mostWatched.forEach { (title, seconds) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
-                    Text(title, Modifier.weight(1f).padding(end = 12.dp), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(oneName(title), Modifier.weight(1f).padding(end = 12.dp), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(timeText(seconds), fontSize = 14.sp, color = mutedColor)
                 }
             }

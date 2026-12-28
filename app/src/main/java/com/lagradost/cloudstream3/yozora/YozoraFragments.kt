@@ -24,7 +24,6 @@ import com.lagradost.cloudstream3.ui.library.LibraryViewModel
 import com.lagradost.cloudstream3.ui.result.ResultTrailerPlayer
 import com.lagradost.cloudstream3.ui.result.ResultViewModel2
 import com.lagradost.cloudstream3.ui.search.SearchFragment
-import com.lagradost.cloudstream3.ui.search.SearchViewModel
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.ui.settings.SettingsFragment2
@@ -76,7 +75,7 @@ class YozoraHomeFragment : YozoraFragment() {
 }
 
 class YozoraSearchFragment : YozoraFragment() {
-    private val model: SearchViewModel by viewModels()
+    private val model: TitleSearch by activityViewModels()
 
     /** Asked for by another screen or by a link from outside the app. */
     private fun takeQuery(): String? {
@@ -84,12 +83,6 @@ class YozoraSearchFragment : YozoraFragment() {
         arguments?.remove(SearchFragment.SEARCH_QUERY)
         MainActivity.nextSearchQuery = null
         return query
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        model.reloadRepos()
-        model.updateHistory()
     }
 
     @Composable

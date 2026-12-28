@@ -118,6 +118,7 @@ import com.lagradost.cloudstream3.ui.search.SearchFragment
 import com.lagradost.cloudstream3.ui.search.SearchResultBuilder
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.yozora.YozoraFragmentFactory
+import com.lagradost.cloudstream3.yozora.OneName
 import com.lagradost.cloudstream3.yozora.YozoraNav
 import com.lagradost.cloudstream3.yozora.usefulGesturesOnByDefault
 import com.lagradost.cloudstream3.yozora.YozoraNavBar
@@ -354,6 +355,11 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                                 logError(t)
                                 query
                             }
+                        // A new page takes the words even when a search is already open
+                        if (isLayout(PHONE)) {
+                            activity.navigate(R.id.navigation_search)
+                            return true
+                        }
                         // Use both navigation views to support both layouts.
                         // It might be better to use the QuickSearch.
                         activity?.findViewById<BottomNavigationView>(R.id.nav_view)?.selectedItemId =
@@ -1217,7 +1223,10 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         setNavigationBarColorCompat(R.attr.primaryGrayBackground)
         updateLocale()
         updateTv()
-        if (isLayout(PHONE)) usefulGesturesOnByDefault(this)
+        if (isLayout(PHONE)) {
+            usefulGesturesOnByDefault(this)
+            OneName.load()
+        }
         // Has to be there before the old screens are restored
         supportFragmentManager.fragmentFactory = YozoraFragmentFactory()
         super.onCreate(savedInstanceState)
@@ -1745,9 +1754,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
         if (isLayout(PHONE)) findViewById<ComposeView?>(R.id.yozora_nav)?.setContent {
             CloudStreamThemeAppSettings {
-                YozoraNavBar { tab ->
-                    binding?.navView?.menu?.findItem(tab.id)?.let { onNavDestinationSelected(it, navController) }
-                }
+                YozoraNavBar { tab -> YozoraNav.open(navController, tab) }
             }
         }
 

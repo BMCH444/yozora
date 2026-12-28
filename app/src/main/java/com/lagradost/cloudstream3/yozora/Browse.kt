@@ -410,4 +410,4 @@ fun KindChips(modifier: Modifier = Modifier, onOpen: (BrowsePage) -> Unit) {
     }
 }
 
-fun Activity?.searchFor(text: String) = navigate(R.id.navigation_search, SearchFragment.newInstance(text))
+fun Activity?.searchFor(text: String) = navigate(R.id.navigation_search, SearchFragment.newInstance(cleanTitle(text).name))

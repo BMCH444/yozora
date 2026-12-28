@@ -30,7 +30,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.Fragment
+import androidx.navigation.NavController
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
+import com.lagradost.cloudstream3.mvvm.logError
+import kotlinx.coroutines.flow.MutableSharedFlow
 import com.lagradost.cloudstream3.R
 
 enum class YozoraTab(val id: Int, @StringRes val title: Int, @DrawableRes val icon: Int) {
@@ -43,9 +47,39 @@ enum class YozoraTab(val id: Int, @StringRes val title: Int, @DrawableRes val ic
 object YozoraNav {
     private var destination by mutableIntStateOf(R.id.navigation_home)
 
-    /** Downloads and all the settings are reached from the last tab. */
+    /** The downloads belong to the library, and all the settings to the last tab. */
     val current: YozoraTab
-        get() = YozoraTab.entries.firstOrNull { it.id == destination } ?: YozoraTab.Me
+        get() = YozoraTab.entries.firstOrNull { it.id == destination } ?: if (destination in library) YozoraTab.Library else YozoraTab.Me
+
+    private val library = setOf(R.id.navigation_downloads, R.id.navigation_download_child, R.id.navigation_download_queue)
+
+    /** The tab that is already open was tapped, so it goes back to its first page. */
+    val again = MutableSharedFlow<YozoraTab>(extraBufferCapacity = 1)
+
+    /**
+     * A tab always opens its own first page. Bringing back the pages that were open in it, like the TV layout does,
+     * can bring back a page of another tab, and then there is no way to leave it.
+     */
+    fun open(controller: NavController, tab: YozoraTab) {
+        if (controller.currentDestination?.id == tab.id) {
+            again.tryEmit(tab)
+            return
+        }
+        try {
+            if (tab == YozoraTab.Home && controller.popBackStack(tab.id, false)) return
+            controller.navigate(
+                tab.id, null, NavOptions.Builder().setLaunchSingleTop(true)
+                    .setPopUpTo(YozoraTab.Home.id, inclusive = false, saveState = false)
+                    .setEnterAnim(R.anim.enter_anim).setExitAnim(R.anim.exit_anim)
+                    .setPopEnterAnim(R.anim.pop_enter).setPopExitAnim(R.anim.pop_exit).build()
+            )
+        } catch (e: IllegalArgumentException) {
+            logError(e)
+        } catch (e: IllegalStateException) {
+            // The app is being closed or put away at this moment
+            logError(e)
+        }
+    }
 
     fun onDestination(id: Int) {
         destination = id

@@ -94,7 +94,7 @@ import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager.DownloadType
 import com.lagradost.cloudstream3.utils.txt
 
-private enum class TitleSheet { List, Download, Source, More }
+private enum class TitleSheet { List, Collection, Download, Source, More }
 
 val ResultEpisode.isWatched: Boolean
     get() = videoWatchState == VideoWatchState.Watched || (duration > 0 && getDisplayPosition() >= duration)
@@ -282,7 +282,7 @@ fun TitleScreen(
             is Resource.Failure -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                 val missing = APIHolder.getApiFromNameNull(model.currentRepo?.name) == null
                 Notice(
-                    R.drawable.yz_cloud, name,
+                    R.drawable.yz_cloud, oneName(name),
                     stringResource(if (missing) R.string.yz_source_missing else R.string.yz_page_failed),
                     button = stringResource(R.string.yz_try_again), onClick = onRetry
                 )
@@ -296,7 +296,7 @@ fun TitleScreen(
                 Skeleton(Modifier.fillMaxWidth().height(topHeight()))
                 Column(Modifier.padding(ScreenPadding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        name, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                        oneName(name), fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Skeleton(Modifier.fillMaxWidth().height(50.dp))
@@ -336,6 +336,7 @@ fun TitleScreen(
                 sheet = null
                 model.toggleFavoriteStatus(context)
             }
+            SheetRow(stringResource(R.string.yz_add_to_collection), icon = R.drawable.yz_folder) { sheet = TitleSheet.Collection }
             if (watchStatus != null && watchStatus != WatchType.NONE) SheetRow(
                 stringResource(R.string.yz_remove_from_list), icon = R.drawable.yz_trash
             ) {
@@ -343,6 +344,13 @@ fun TitleScreen(
                 model.updateWatchStatus(WatchType.NONE, context)
             }
         }
+
+        TitleSheet.Collection -> CollectionSheet(
+            SavedTitle(
+                data.title, data.url, data.apiName.asString(context), model.currentType?.name, data.posterImage, data.posterHeaders,
+                data.yearText.text()?.toIntOrNull(), remember { System.currentTimeMillis() }
+            )
+        ) { sheet = null }
 
         TitleSheet.Download -> Sheet(stringResource(R.string.download), { sheet = null }) {
             val film = movie
@@ -388,7 +396,7 @@ fun TitleScreen(
             }
         }
 
-        TitleSheet.More -> Sheet(data.title, { sheet = null }) {
+        TitleSheet.More -> Sheet(oneName(data.title), { sheet = null }) {
             trailers.firstOrNull()?.let { (_, original) ->
                 SheetRow(stringResource(R.string.yz_trailer), icon = R.drawable.yz_film) {
                     sheet = null
@@ -529,7 +537,7 @@ private fun TitleTop(data: ResultData, episodeCount: Int?, countText: String?) {
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                data.title, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, maxLines = 3,
+                oneName(data.title, null, data.yearText.text()?.toIntOrNull()), fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, maxLines = 3,
                 overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onBackground
             )
             val facts = listOfNotNull(
