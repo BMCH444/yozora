@@ -160,9 +160,7 @@
     <string name="updates_settings_des">Automātiski pārbauda atjauninājumus, kad atver lietotni.</string>
     <string name="redo_setup_process">Atsākt uzstādīšanas procesu</string>
     <string name="apk_installer_settings_des">Dažas ierīces neatbalsta jauno pakotnes uzstādītāju. Izmantojiet legacy (veco) uzstādītāju, ja atjauninājumus nevar uzstādīt.</string>
-    <string name="lightnovel">Viegla romānu lietotne no šiem pašiem izstrādātājiem</string>
     <string name="anim">Anime lietotne no šiem pašiem izstrādātājiem</string>
-    <string name="discord">Ienāc discordā</string>
     <string name="app_language">Lietotnes valoda</string>
     <string name="no_chromecast_support_toast">Šis pakalpojumu sniedzējs neatbalsta Chromecast</string>
     <string name="no_links_found_toast">Nav linku strastu</string>
@@ -483,7 +481,7 @@
     <string name="quality_webrip">Web</string>
     <string name="quality_sdr">SDR</string>
     <string name="resolution">Rezulūcija</string>
-    <string name="blank_repo_message">Yozora pēc noklusējuma nesatur, nav uzstādīts neviens repozitorijs. Lai izmantotu lietotni, obligāti jāpievieno vismaz viens repozitorijs, kas satur vismaz vienu papildinājumu. Repozitorijus var uzstādīt zem Iestatījumi. Tas viss pateicoties Sky UK Limited 🤮 bezsmadzeņu DMCA noņemšanas rīkojumam, kas liedz iekļaut repozitorijus lietotnē.\n\nPievienojieties mūsu Discord serverim vai meklējiet tiešsaistē.</string>
+    <string name="blank_repo_message">Yozora pēc noklusējuma nesatur, nav uzstādīts neviens repozitorijs. Lai izmantotu lietotni, obligāti jāpievieno vismaz viens repozitorijs, kas satur vismaz vienu papildinājumu. Repozitorijus var uzstādīt zem Iestatījumi. Tas viss pateicoties Sky UK Limited 🤮 bezsmadzeņu DMCA noņemšanas rīkojumam, kas liedz iekļaut repozitorijus lietotnē.</string>
     <string name="batch_download_nothing_to_download_format" formatted="true">Viss %s jau ir lejupielādēts</string>
     <string name="repository_name_hint">Repozitorija nosaukums (pēc izvēles, neobligāti)</string>
     <string name="plugin_downloaded">Papildinājums lejupielādēts</string>

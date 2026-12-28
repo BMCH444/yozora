@@ -156,9 +156,7 @@
     <string name="updates_settings">Hiển thị thông báo cập nhật ứng dụng</string>
     <string name="updates_settings_des">Tự động tìm kiếm bản cập nhật mới sau khi khởi động ứng dụng.</string>
     <string name="github">Github</string>
-    <string name="lightnovel">Ứng dụng đọc tiểu thuyết của cùng nhà phát triển</string>
     <string name="anim">Ứng dụng xem Anime của cùng nhà phát triển</string>
-    <string name="discord">Tham gia cộng đồng trên Discord</string>
     <string name="app_language">Ngôn ngữ ứng dụng</string>
     <string name="no_chromecast_support_toast">Nguồn phim này chưa hỗ trợ Chromecast</string>
     <string name="no_links_found_toast">Không tìm thấy liên kết</string>
@@ -404,7 +402,7 @@
     <string name="plugins_downloaded" formatted="true">Đã tải xuống: %d</string>
     <string name="plugins_disabled" formatted="true">Đã vô hiệu: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Chưa tải xuống: %d</string>
-    <string name="blank_repo_message">Yozora không có sẵn trang web nào. Bạn cần cài đặt các trang web từ kho lưu trữ. \n \nHãy tham gia Discord của chúng tôi hoặc tìm kiếm trực tuyến.</string>
+    <string name="blank_repo_message">Yozora không có sẵn trang web nào. Bạn cần cài đặt các trang web từ kho lưu trữ.</string>
     <string name="view_public_repositories_button">Xem các kho nguồn phim của cộng đồng</string>
     <string name="view_public_repositories_button_short">Danh sách công khai</string>
     <string name="uppercase_all_subtitles">In hoa toàn bộ phụ đề</string>

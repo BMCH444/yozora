@@ -40,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -216,6 +215,9 @@ private fun SwitchRow(preference: PreferenceData<Boolean>, title: Int, detail: I
     }
 }
 
+/** The colours that are easy to read on both the dark and the light look. */
+private val niceColors = listOf("Yozora", "Lavender", "CarnationPink", "Party", "Orange", "Green", "CoolBlue", "Purple")
+
 /** Four looks and the colours. The rest of the themes stay in the advanced settings. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -246,7 +248,8 @@ private fun LookSheet(theme: PreferenceData<String>, color: PreferenceData<Strin
             Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            stringArrayResource(R.array.themes_overlay_names_values).filter { !it.startsWith("Monet") }.forEach { key ->
+            // One that was picked before in the advanced settings stays visible
+            (niceColors + currentColor).distinct().forEach { key ->
                 Box(
                     Modifier.size(48.dp)
                         .border(3.dp, if (key == currentColor) MaterialTheme.colorScheme.onBackground else Color.Transparent, CircleShape)

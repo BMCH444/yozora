@@ -382,7 +382,7 @@
 
                         android:gravity="center"
                         android:textColor="@color/white"
-                        android:textSize="19sp"
+                        android:textSize="15sp"
 
                         android:textStyle="bold"
                         tools:text="10" />
@@ -451,7 +451,7 @@
                         android:layout_gravity="center"
                         android:gravity="center"
                         android:textColor="@color/white"
-                        android:textSize="19sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"
                         tools:text="10" />
 
@@ -642,103 +642,111 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 
-                <LinearLayout
-                    android:id="@+id/player_video_title_holder"
+                <!-- The preview picture keeps its place when hidden, so the title lies over that place -->
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="24dp"
-                    android:paddingBottom="2dp">
+                    android:layout_height="wrap_content">
 
                     <LinearLayout
+                        android:id="@+id/player_video_title_holder"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_gravity="bottom"
+                        android:layout_marginBottom="30dp"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="24dp"
+                        android:paddingBottom="2dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/player_video_title"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/white"
+                                android:textSize="19sp"
+                                android:textStyle="bold"
+                                tools:text="Metropolis" />
+
+                            <ImageView
+                                android:id="@+id/offline_pin"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_marginStart="8dp"
+                                android:src="@drawable/yz_download"
+                                android:visibility="gone"
+                                app:tint="@color/white"
+                                tools:ignore="ContentDescription" />
+                        </LinearLayout>
 
                         <TextView
-                            android:id="@+id/player_video_title"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/yz_player_subtitle"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="@color/white"
-                            android:textSize="19sp"
-                            android:textStyle="bold"
-                            tools:text="Metropolis" />
-
-                        <ImageView
-                            android:id="@+id/offline_pin"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:layout_marginStart="8dp"
-                            android:src="@drawable/yz_download"
+                            android:textColor="#CCFFFFFF"
+                            android:textSize="13sp"
                             android:visibility="gone"
-                            app:tint="@color/white"
-                            tools:ignore="ContentDescription" />
+                            tools:text="Episode 3"
+                            tools:viewBindingIgnore="true" />
                     </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/yz_player_subtitle"
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:id="@+id/player_video_bar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="#CCFFFFFF"
-                        android:textSize="13sp"
-                        android:visibility="gone"
-                        tools:text="Episode 3"
-                        tools:viewBindingIgnore="true" />
-                </LinearLayout>
+                        android:layoutDirection="ltr"
+                        android:paddingHorizontal="12dp">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/player_video_bar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layoutDirection="ltr"
-                    android:paddingHorizontal="12dp">
+                        <FrameLayout
+                            android:id="@+id/previewFrameLayout"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_marginStart="16dp"
+                            android:layout_marginEnd="16dp"
+                            android:layout_marginBottom="16dp"
+                            android:background="@drawable/video_frame"
+                            android:visibility="invisible"
+                            app:layout_constraintBottom_toTopOf="@+id/exo_progress"
+                            app:layout_constraintDimensionRatio="16:9"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintHorizontal_bias="0.0"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintWidth_default="percent"
+                            app:layout_constraintWidth_percent="0.25"
+                            tools:visibility="visible">
 
-                    <FrameLayout
-                        android:id="@+id/previewFrameLayout"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="16dp"
-                        android:background="@drawable/video_frame"
-                        android:visibility="invisible"
-                        app:layout_constraintBottom_toTopOf="@+id/exo_progress"
-                        app:layout_constraintDimensionRatio="16:9"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintHorizontal_bias="0.0"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintWidth_default="percent"
-                        app:layout_constraintWidth_percent="0.25"
-                        tools:visibility="visible">
+                            <ImageView
+                                android:id="@+id/previewImageView"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_margin="@dimen/video_frame_width"
+                                android:importantForAccessibility="no"
+                                android:scaleType="centerCrop" />
+                        </FrameLayout>
 
-                        <ImageView
-                            android:id="@+id/previewImageView"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:layout_margin="@dimen/video_frame_width"
-                            android:importantForAccessibility="no"
-                            android:scaleType="centerCrop" />
-                    </FrameLayout>
-
-                    <com.lagradost.cloudstream3.ui.player.live.LivePreviewTimeBar
-                        android:id="@id/exo_progress"
-                        android:layout_width="0dp"
-                        android:layout_height="30dp"
-                        app:bar_height="3dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:played_color="?attr/colorPrimary"
-                        app:scrubber_color="@color/white"
-                        app:scrubber_dragged_size="18dp"
-                        app:scrubber_enabled_size="13dp"
-                        app:unplayed_color="@color/videoProgress" />
-                </androidx.constraintlayout.widget.ConstraintLayout>
+                        <com.lagradost.cloudstream3.ui.player.live.LivePreviewTimeBar
+                            android:id="@id/exo_progress"
+                            android:layout_width="0dp"
+                            android:layout_height="30dp"
+                            app:bar_height="3dp"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:played_color="?attr/colorPrimary"
+                            app:scrubber_color="@color/white"
+                            app:scrubber_dragged_size="18dp"
+                            app:scrubber_enabled_size="13dp"
+                            app:unplayed_color="@color/videoProgress" />
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </FrameLayout>
 
                 <HorizontalScrollView
                     android:id="@+id/player_controls_scroll"

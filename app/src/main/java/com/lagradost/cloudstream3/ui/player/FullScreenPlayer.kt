@@ -351,7 +351,9 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
                 // We do not want to drag down subtitles if the subtitle elevation is large
                 -sStyle.elevation.toPx,
                 // The lib uses Invisible instead of Gone for no reason
-                binding.previewFrameLayout.height - binding.bottomPlayerBar.height
+                binding.previewFrameLayout.height - binding.bottomPlayerBar.height -
+                        // Stay above the title, which has its own line on a phone
+                        if (isLayout(PHONE)) binding.playerVideoTitleHolder.height else 0
             ) else -sStyle.elevation.toPx
 
             sView.animateY(move.toFloat())

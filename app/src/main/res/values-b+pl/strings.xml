@@ -146,9 +146,7 @@
     <string name="updates_settings">Pokazuj aktualizacje</string>
     <string name="updates_settings_des">Automatycznie wyszukuj aktualizacje przy starcie.</string>
     <string name="github">Github</string>
-    <string name="lightnovel">Aplikacja do light novel od nas</string>
     <string name="anim">Aplikacja do anime od nas</string>
-    <string name="discord">Serwer Discord</string>
     <string name="app_language">Język aplikacji</string>
     <string name="no_chromecast_support_toast">Ten dostawca nie wspiera Chromecast</string>
     <string name="no_links_found_toast">Nie znaleziono linków</string>
@@ -378,7 +376,7 @@
     <string name="plugins_disabled" formatted="true">Wyłączono: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Nie pobrano: %d</string>
     <string name="plugins_updated">Zaaktualizowano %d rozszerzeń</string>
-    <string name="blank_repo_message">Yozora nie ma domyślnie zainstalowanych żadnych witryn. Musisz zainstalować witryny z repozytoriów. \n \nDołącz do naszego Discorda lub poszukaj online.</string>
+    <string name="blank_repo_message">Yozora nie ma domyślnie zainstalowanych żadnych witryn. Musisz zainstalować witryny z repozytoriów.</string>
     <string name="view_public_repositories_button">Zobacz repozytoria społeczności</string>
     <string name="view_public_repositories_button_short">Publiczna lista</string>
     <string name="uppercase_all_subtitles">Wszystkie napisy wielką literą</string>

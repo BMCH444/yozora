@@ -199,9 +199,7 @@
     <string name="apk_installer_settings">Instaluesi i APK-ve</string>
     <string name="apk_installer_settings_des">Disa pajisje nuk mbështesin instaluesin e ri të paketës. Provoni opsionin e vjetër nëse përditësimet nuk instalohen.</string>
     <string name="github">Github</string>
-    <string name="lightnovel">Aplikacioni Light Novel nga të njëjtit developer-a</string>
     <string name="anim">Aplikacioni i Anime-ve nga të njëjtit developer-a</string>
-    <string name="discord">Na u bashko në Discord</string>
     <string name="app_language">Gjuha e aplikacionit</string>
     <string name="no_chromecast_support_toast">Ky ofrues nuk suporton Chromecast</string>
     <string name="no_links_found_toast">Nuk u gjetën lidhje</string>
@@ -492,7 +490,7 @@
     <string name="no_repository_found_error">Repository nuk u gjet, verifiko URL-në ose provoje me VPN</string>
     <string name="safe_mode_description">Të gjitha shtesat u ndaluan për shkak të një gabimi për të ndihmuar në gjetjen e shkaktarit.</string>
     <string name="view_public_repositories_button_short">Lista publike</string>
-    <string name="blank_repo_message">Yozora nuk vjen me faqe të instaluara. Duhet ti shtosh faqet nga repository-t.\n\nNa u bashko në Discord ose kërko në internet.</string>
+    <string name="blank_repo_message">Yozora nuk vjen me faqe të instaluara. Duhet ti shtosh faqet nga repository-t.</string>
     <string name="extension_authors">Autorët</string>
     <string name="plugin_singular">shtesë</string>
     <string name="uppercase_all_subtitles">Titrat vetëm me shkronja të mëdha</string>

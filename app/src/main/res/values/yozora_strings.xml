@@ -148,4 +148,7 @@
     <string name="yz_close">Close</string>
     <string name="yz_link_order">Order of the links</string>
     <string name="yz_subs_style">Size and colour</string>
+    <string name="yz_sources_help">Paste the address or the short code of a source. You find them on the page of whoever makes them.</string>
+    <string name="yz_source_hint">Address or short code</string>
+    <string name="yz_installed_count">Installed: %d</string>
 </resources>

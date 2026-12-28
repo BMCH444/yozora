@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -91,7 +92,7 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
     val context = LocalContext.current
     val activity = LocalActivity.current
 
-    val state by model.page.watch<_, HomeState>(HomeState.Loading) { page ->
+    val loaded by model.page.watch<_, HomeState>(HomeState.Loading) { page ->
         when (page) {
             is Resource.Success -> HomeState.Ready(page.value.values.map {
                 HomeRow(it.list.name, it.list.list.distinctBy { item -> item.url }, it.hasNext)
@@ -118,14 +119,15 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
     var held by remember { mutableStateOf<DataStoreHelper.ResumeWatchingResult?>(null) }
 
     // A new user should not have to pick a source by hand after adding the first one
-    LaunchedEffect(state, sourceName) {
-        val ready = state as? HomeState.Ready ?: return@LaunchedEffect
-        if (ready.rows.isEmpty() && APIHolder.getApiFromNameNull(DataStoreHelper.currentHomePage)?.hasMainPage != true) {
-            context.filterProviderByPreferredMedia().firstOrNull()?.let {
-                model.loadAndCancel(it.name, forceReload = true, fromUI = true)
-            }
-        }
+    val firstSource = remember(loaded, sourceName) {
+        if ((loaded as? HomeState.Ready)?.rows?.isEmpty() == true &&
+            APIHolder.getApiFromNameNull(DataStoreHelper.currentHomePage)?.hasMainPage != true
+        ) context.filterProviderByPreferredMedia().firstOrNull()?.name else null
     }
+    LaunchedEffect(firstSource) {
+        firstSource?.let { model.loadAndCancel(it, forceReload = true, fromUI = true) }
+    }
+    val state = if (firstSource != null) HomeState.Loading else loaded
 
     Page {
         val refresh = { model.loadAndCancel(DataStoreHelper.currentHomePage, forceReload = true); model.reloadStored() }
@@ -332,7 +334,7 @@ private fun ResumeCard(item: DataStoreHelper.ResumeWatchingResult, onHold: () ->
     val view = LocalView.current
     val watched = item.watchPos?.takeIf { it.duration > 0 }
     Column(
-        Modifier.width(230.dp).clip(CardShape).combinedClickable(onLongClick = onHold) {
+        Modifier.width(230.dp).clip(CardWithTextShape).combinedClickable(onLongClick = onHold) {
             SearchHelper.handleSearchClickCallback(SearchClickCallback(SEARCH_ACTION_PLAY_FILE, view, -1, item))
         }
     ) {
@@ -356,6 +358,9 @@ private fun ResumeCard(item: DataStoreHelper.ResumeWatchingResult, onHold: () ->
     }
 }
 
+/** Round only around the picture, or the corners would cut the text under it. */
+private val CardWithTextShape = CardShape.copy(bottomStart = CornerSize(4.dp), bottomEnd = CornerSize(4.dp))
+
 @Composable
 fun PosterRow(items: List<SearchResponse>, onEnd: () -> Unit = {}) {
     val activity = LocalActivity.current
@@ -377,7 +382,7 @@ fun PosterRow(items: List<SearchResponse>, onEnd: () -> Unit = {}) {
 
 @Composable
 fun PosterCard(item: SearchResponse, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(CardShape).clickable(onClick = onClick)) {
+    Column(modifier.clip(CardWithTextShape).clickable(onClick = onClick)) {
         Poster(item.posterUrl, item.posterHeaders, item.name, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
         Text(
             item.name, Modifier.padding(top = 6.dp, bottom = 2.dp), fontSize = 13.sp, maxLines = 1,

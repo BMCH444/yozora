@@ -278,9 +278,7 @@
     <string name="pref_filter_search_quality">הסתר את איכות הסרטון שנבחרה בתוצאות החיפוש</string>
     <string name="apk_installer_settings">מתקין APK</string>
     <string name="apk_installer_settings_des">חלק מהמכשירים אינם תומכים במתקין החבילות החדש. אם עדכונים לא מותקנים, נסה את האפשרות הישנה.</string>
-    <string name="lightnovel">אפליקצית רומנים קלים על ידי אותו מפתחים</string>
     <string name="anim">אפליקצית אנימה על ידי אותו מפתחים</string>
-    <string name="discord">הצטרפות לדיסקורד</string>
     <string name="app_language">שפת האפליקציה</string>
     <string name="no_chromecast_support_toast">לספק זה אין תמיכה בכרומקאסט</string>
     <string name="copy_link_toast">הקישור הועתק ללוח</string>
@@ -435,7 +433,7 @@
     <string name="plugins_downloaded" formatted="true">הורד: %d</string>
     <string name="plugins_disabled" formatted="true">מוגבל: %d</string>
     <string name="plugins_not_downloaded" formatted="true">לא מורד: %d</string>
-    <string name="blank_repo_message">לYozora אין אתרים מותקנים כברירת מחדל. עליך להתקין את האתרים ממאגרים. \n \nהצטרף לדיסקורד שלנו או חפש באינטרנט.</string>
+    <string name="blank_repo_message">לYozora אין אתרים מותקנים כברירת מחדל. עליך להתקין את האתרים ממאגרים.</string>
     <string name="view_public_repositories_button">הצג מאגרים קהילתיים</string>
     <string name="view_public_repositories_button_short">רשימה ציבורית</string>
     <string name="uppercase_all_subtitles">לשים את הכתוביות באותיות רישיות</string>

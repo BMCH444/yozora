@@ -1040,7 +1040,10 @@ class GeneratorPlayer : FullScreenPlayer() {
 
         selectSourceDialog = ctx.showPlayerPanel(getString(R.string.yz_quality), onClosed = ::closePanel) { close ->
             if (best != null) row(
-                getString(R.string.yz_automatic), detail = nameOf(best), selected = currentSelectedLink == best
+                getString(R.string.yz_automatic),
+                detail = listOf(Qualities.getStringByInt(best.first?.quality).trim(), nameOf(best))
+                    .filter { it.isNotEmpty() }.joinToString(" · "),
+                selected = currentSelectedLink == best
             ) {
                 close()
                 if (currentSelectedLink != best) loadLink(best, true)
@@ -1100,9 +1103,14 @@ class GeneratorPlayer : FullScreenPlayer() {
                     SubtitleOrigin.DOWNLOADED_FILE -> R.string.downloaded
                     SubtitleOrigin.EMBEDDED_IN_VIDEO -> R.string.subtitles_from_embedded
                 }
+                // The number only helps when several have the same name
+                val suffix = subtitle.nameSuffix.html().toString().trim()
+                val number = suffix.toIntOrNull()
+                val hasTwin = subtitles.count { it.originalName == subtitle.originalName } > 1
                 row(
-                    subtitle.originalName.html().toString(), selected = subtitle == current,
-                    detail = subtitle.nameSuffix.html().toString().ifBlank { getString(origin) }
+                    subtitle.originalName.html().toString() + if (number != null && hasTwin) " $number" else "",
+                    selected = subtitle == current,
+                    detail = suffix.takeIf { it.isNotEmpty() && number == null } ?: getString(origin)
                 ) {
                     close()
                     if (subtitle != current) apply(setSubtitles(subtitle, true))

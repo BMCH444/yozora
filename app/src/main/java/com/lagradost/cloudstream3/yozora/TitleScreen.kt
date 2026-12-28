@@ -155,8 +155,8 @@ fun TitleScreen(
                     item(key = "top") { TitleTop(data, shown.size.takeIf { movie == null }, countText.text()) }
 
                     item(key = "play") {
-                        val next = resume?.result?.takeIf { !it.isWatched }
-                            ?: movie ?: shown.firstOrNull { !it.isWatched } ?: shown.firstOrNull()
+                        val started = resume?.result?.let { last -> shown.firstOrNull { it.id == last.id } ?: last }
+                        val next = movie ?: started?.takeIf { !it.isWatched } ?: shown.firstOrNull { !it.isWatched } ?: shown.firstOrNull()
                         val label = when {
                             data.comingSoon -> stringResource(R.string.coming_soon)
                             next == null && episodes == null -> stringResource(R.string.loading)
@@ -535,7 +535,7 @@ private fun TitleTop(data: ResultData, episodeCount: Int?, countText: String?) {
             )
             val facts = listOfNotNull(
                 data.typeText.text(), data.yearText.text(), data.durationText.text(),
-                countText?.takeIf { (episodeCount ?: 0) > 0 }, data.ratingText.text(), data.contentRatingText.text()
+                countText?.takeIf { (episodeCount ?: 0) > 0 }, data.ratingText.text()?.substringBefore("/")?.let { "★ $it" }, data.contentRatingText.text()
             )
             Text(
                 facts.joinToString(" · "), fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,

@@ -156,9 +156,7 @@
     <string name="updates_settings">Prikaži aktualiziranja aplikacije</string>
     <string name="updates_settings_des">Automatski traži nove verzije nakon pokretanja aplikacije.</string>
     <string name="github">Github</string>
-    <string name="lightnovel">Aplikacija za romane od istih programera</string>
     <string name="anim">Anime aplikacija od istih programera</string>
-    <string name="discord">Pridruži se Discordu</string>
     <string name="app_language">Jezik aplikacije</string>
     <string name="no_chromecast_support_toast">Ovaj pružatelj usluga nema podršku za Chromecast</string>
     <string name="no_links_found_toast">Nisu pronađene poveznice</string>
@@ -404,7 +402,7 @@
     <string name="plugins_downloaded" formatted="true">Preuzeto: %d</string>
     <string name="plugins_disabled" formatted="true">Onemogućeno: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Nepreuzeto: %d</string>
-    <string name="blank_repo_message">Yozora standardno nema instalirane web-stranice. Stranice moraš instalirati iz repozitorija. \n \nPridruži se našem Discordu ili traži online.</string>
+    <string name="blank_repo_message">Yozora standardno nema instalirane web-stranice. Stranice moraš instalirati iz repozitorija.</string>
     <string name="view_public_repositories_button">Prikaži repozitorije zajednice</string>
     <string name="view_public_repositories_button_short">Javni popis</string>
     <string name="uppercase_all_subtitles">Koristi velika slova za sve titlove</string>

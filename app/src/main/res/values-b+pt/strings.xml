@@ -151,8 +151,6 @@
     <string name="updates_settings">Mostrar atualizações da app</string>
     <string name="updates_settings_des">Procurar automaticamente por novas atualizações depois de iniciar o app.</string>
     <string name="github">Github</string>
-    <string name="lightnovel">App light novel pelos mesmos devs</string>
-    <string name="discord">Junte-se ao Discord</string>
     <string name="app_language">Idioma da App</string>
     <string name="no_chromecast_support_toast">Este fornecedor não tem suporte para Chromecast</string>
     <string name="no_links_found_toast">Nenhum Link Encontrado</string>
@@ -357,7 +355,7 @@
     <string name="plugins_downloaded" formatted="true">Transferido: %d</string>
     <string name="plugins_disabled" formatted="true">Desativado: %d</string>
     <string name="plugins_not_downloaded" formatted="true">Não transferido: %d</string>
-    <string name="blank_repo_message">O Yozora não tem sites instalados por padrão. É necessário instalar os sites a partir de repositórios. \n \nJunte-se ao nosso Discord ou pesquise online.</string>
+    <string name="blank_repo_message">O Yozora não tem sites instalados por padrão. É necessário instalar os sites a partir de repositórios.</string>
     <string name="view_public_repositories_button">Ver repositórios da comunidade</string>
     <string name="view_public_repositories_button_short">Lista pública</string>
     <string name="uppercase_all_subtitles">Todas as legendas em maiúsculas</string>

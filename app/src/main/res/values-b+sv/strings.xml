@@ -93,9 +93,7 @@
     <string name="updates_settings">Visa appuppdateringar</string>
     <string name="updates_settings_des">Sök automatiskt efter nya uppdateringar vid start.</string>
     <string name="github">Github</string>
-    <string name="lightnovel">Lightnovel app av samma utvecklare</string>
     <string name="anim">Anime app av samma utvecklare</string>
-    <string name="discord">Gå med i Discord-gruppen</string>
     <string name="app_language">Språk</string>
     <string name="no_chromecast_support_toast">Denna leverantör har inget Chromecast-stöd</string>
     <string name="no_links_found_toast">Inga länkar hittades</string>
@@ -477,7 +475,7 @@
     <string name="view_public_repositories_button">Visa community databaser</string>
     <string name="skip_type_mixed_op">Blandad inledning</string>
     <string name="skip_type_format" formatted="true">Skippa %s</string>
-    <string name="blank_repo_message">Yozora har inga webbplatser installerade som standard. Du måste installera webbplatser från arkiv. \n \nGå med i vår Discord eller sök online.</string>
+    <string name="blank_repo_message">Yozora har inga webbplatser installerade som standard. Du måste installera webbplatser från arkiv.</string>
     <string name="select_library">Välj bibliotek</string>
     <string name="empty_library_no_accounts_message">Ditt bibliotek är tomt :( \nLogga in på ett bibliotekskonto eller lägg till program i ditt lokala bibliotek.</string>
     <string name="enable_skip_op_from_database_des">Visa hoppa över popups för introduktion/eftertexter</string>

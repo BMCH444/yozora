@@ -156,9 +156,7 @@
     <string name="updates_settings">顯示應用程式更新</string>
     <string name="updates_settings_des">啟動應用程式後自動搜尋更新。</string>
     <string name="github">Github</string>
-    <string name="lightnovel">由相同開發者開發的輕小說應用程式</string>
     <string name="anim">由相同開發者開發的動漫應用程式</string>
-    <string name="discord">加入 Discord</string>
     <string name="app_language">應用程式語言</string>
     <string name="no_chromecast_support_toast">此片源不支援 Chromecast</string>
     <string name="no_links_found_toast">未找到連結</string>
@@ -406,7 +404,7 @@
     <string name="plugins_disabled" formatted="true">已停用：%d</string>
     <string name="plugins_not_downloaded" formatted="true">未下載：%d</string>
     <string name="plugins_updated" formatted="true">已更新 %d 外掛程式</string>
-    <string name="blank_repo_message">Yozora 預設沒有安裝網站。你需要從儲存庫安裝網站。 \n \n加入我們的 Discord 或在網路上搜尋。</string>
+    <string name="blank_repo_message">Yozora 預設沒有安裝網站。你需要從儲存庫安裝網站。</string>
     <string name="view_public_repositories_button">查看社群資源庫</string>
     <string name="view_public_repositories_button_short">公開的清單</string>
     <string name="uppercase_all_subtitles">字幕全大寫</string>

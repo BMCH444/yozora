@@ -148,9 +148,7 @@
     <string name="updates_settings">التحديث التلقائي</string>
     <string name="updates_settings_des">ابحث تلقائيا عن التحديثات الجديدة بعد بدء التطبيق.</string>
     <string name="github">غيت هاب</string>
-    <string name="lightnovel">تطبيق روايات خفيف من نفس المطورين</string>
     <string name="anim">تطبيق أنمي من نفس المطورين</string>
-    <string name="discord">انضم إلى الديسكورد</string>
     <string name="app_language">لغة التطبيق</string>
     <string name="no_chromecast_support_toast">هذا المزود ليس لديه دعم كروم كاست</string>
     <string name="no_links_found_toast">لم يتم العثور على روابط</string>
@@ -394,7 +392,7 @@
     <string name="plugins_downloaded" formatted="true">تم تحميل: %d</string>
     <string name="plugins_disabled" formatted="true">مُعطل %d</string>
     <string name="plugins_not_downloaded" formatted="true">غير مُحمل: %d</string>
-    <string name="blank_repo_message">لا يحتوي Yozora على مواقع مثبتة افتراضيًا. تحتاج إلى تثبيت المواقع من المستودعات. \n \nانضم إلى ديسكورد أو ابحث عبر الإنترنت.</string>
+    <string name="blank_repo_message">لا يحتوي Yozora على مواقع مثبتة افتراضيًا. تحتاج إلى تثبيت المواقع من المستودعات.</string>
     <string name="view_public_repositories_button">عرض مستودعات المجتمع</string>
     <string name="view_public_repositories_button_short">قائمة عامة</string>
     <string name="uppercase_all_subtitles">جميع الترجمات حروف كبيرة</string>

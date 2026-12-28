@@ -152,9 +152,7 @@
     <string name="updates_settings">Показвай актуализации на приложението</string>
     <string name="updates_settings_des">Автоматично търси нови актуализации при стартиране на приложението.</string>
     <string name="github">Github</string>
-    <string name="lightnovel">Light novel - приложение от същите разработчици</string>
     <string name="anim">Приложение за аниме от същите разработчици</string>
-    <string name="discord">Присъединете се към Discord</string>
     <string name="app_language">Език на приложението</string>
     <string name="no_chromecast_support_toast">Този доставчик няма поддръжка за Chromecast</string>
     <string name="no_links_found_toast">Няма намерени връзки</string>
@@ -398,7 +396,7 @@
     <string formatted="true" name="plugins_disabled">Деактивирано: %d</string>
     <string formatted="true" name="plugins_not_downloaded">Не е изтеглено: %d</string>
     <string formatted="true" name="plugins_updated">Актуализирани %d плъгини</string>
-    <string name="blank_repo_message">Yozora няма инсталирани сайтове по подразбиране. Трябва да инсталирате сайтовете от хранилища. \n \nПрисъединете се към нашия Дискорд или потърсете онлайн.</string>
+    <string name="blank_repo_message">Yozora няма инсталирани сайтове по подразбиране. Трябва да инсталирате сайтовете от хранилища.</string>
     <string name="view_public_repositories_button">Вижте хранилищата на общността</string>
     <string name="view_public_repositories_button_short">Публичен списък</string>
     <string name="uppercase_all_subtitles">Всички субтитри с главни букви</string>

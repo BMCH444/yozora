@@ -91,9 +91,7 @@
     <string name="updates_settings">haa oohaauugghhooh oh</string>
     <string name="updates_settings_des">aaaagggoooogg uuuugg aak aah aaaahhh ooogg uuuuuukh aah ooh</string>
     <string name="github">aauuhoha</string>
-    <string name="lightnovel">ooo-ahahoh ohaaauugghh ahhh haaahooo</string>
     <string name="anim">ooooohaa ohaaaaaaahoooahoooaaaghh</string>
-    <string name="discord">ooooohaa ahhh aauuhahhahh</string>
     <string name="app_language">haaooh</string>
     <string name="no_chromecast_support_toast">aauugghhoh ouuhhh ohaaauugghhaaahhuoouuhah</string>
     <string name="no_links_found_toast">oh ohaaaaghhah ahhha</string>
@@ -272,7 +270,7 @@
     <string name="home_random">aaaagg</string>
     <string name="quality_cam_rip">uug</string>
     <string name="delete_plugin">oooogg oooogg</string>
-    <string name="blank_repo_message">oooohhhoogg uuh uh uuuhh aaaaggguh og ooooggg uug aagg ek aaaaggg oog aaahh aagg uuuugggooohh \n \nJoin uuh uuuuggg ag uuuuhh eeeeek</string>
+    <string name="blank_repo_message">oooohhhoogg uuh uh uuuhh aaaaggguh og ooooggg uug aagg ek aaaaggg oog aaahh aagg uuuugggooohh</string>
     <string name="audio_tracks">uuugg aaaagg</string>
     <string name="safe_mode_title">oogg uugg uh</string>
     <string name="skip_type_intro">aaagg</string>

@@ -220,7 +220,8 @@ object CommonActivity {
      */
     fun setLocale(context: Context?, languageTag: String?) {
         if (context == null || languageTag == null) return
-        val locale = Locale.forLanguageTag(languageTag)
+        // Without this the numbers of the whole app are written ٢٣, which not every reader of Arabic is used to
+        val locale = Locale.forLanguageTag(if (languageTag == "ar") "ar-u-nu-latn" else languageTag)
         val resources: Resources = context.resources
         val config = resources.configuration
         Locale.setDefault(locale)

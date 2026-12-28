@@ -32,7 +32,6 @@
     <string name="subs_download_languages">نزل الترجمات مع الڤيديو</string>
     <string name="search_provider_text_providers">عوزو المصادر لَ تنبّشو</string>
     <string name="go_back_img_des">رجاع</string>
-    <string name="discord">انضم لگروپ \"كلود ستريم\" ع الـ\"ديسكورد\"</string>
     <string name="episode_more_options_des">بعد خيارات</string>
     <string name="backup_success">تسيّڤة النسخة الإحتياطية</string>
     <string name="swipe_to_seek_settings">سحابو لتقدمو وترجعو</string>
@@ -85,7 +84,6 @@
     <string name="next_episode">الحلقة يللي بَعدها</string>
     <string name="updates_settings">فرجي تجديدات الآپ</string>
     <string name="library">رفّ</string>
-    <string name="lightnovel">آپ من نفس المطورين للروايات الخفيفة، بدل من الڤيديوات</string>
     <string name="automatic_plugin_download_mode_title">حدد الوضع لَتفَلتِر تنزيل الإضافات</string>
     <string name="episode">حلقة</string>
     <string name="autoplay_next_settings_des">مَشّي الحلقة يللي بعدا تلقائيًا بعد ما تُخلَص الحلقة</string>
@@ -362,7 +360,7 @@
     <string name="enter_pin_with_name" formatted="true">حطو الأرقام السرية لـ\"%s\"</string>
     <string name="apk_installer_legacy">الطريقة القديمة</string>
     <string name="subtitles_raised">معلى</string>
-    <string name="blank_repo_message">\"Yozora\" م بتجي مع مصادر ڤيديوات. لازم تنزلو المصادر من ريپويات. \n \nفيه معلومات على الـ\"ديسكورد\" تبعنا، أو فيكن تنبشو ع معلومات على الإنترنت.</string>
+    <string name="blank_repo_message">\"Yozora\" م بتجي مع مصادر ڤيديوات. لازم تنزلو المصادر من ريپويات.</string>
     <string name="add_sync">زبد تتبع</string>
     <string name="mobile_data">3G/4G…</string>
     <string name="player_loaded_subtitles" formatted="true">نفَتح %s</string>

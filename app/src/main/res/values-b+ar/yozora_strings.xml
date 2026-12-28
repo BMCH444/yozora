@@ -156,4 +156,7 @@
     <string name="yz_close">إغلاق</string>
     <string name="yz_link_order">ترتيب الروابط</string>
     <string name="yz_subs_style">الحجم واللون</string>
+    <string name="yz_sources_help">ألصق رابط المصدر أو رمزه القصير. تجدهما في صفحة صاحب المصدر.</string>
+    <string name="yz_source_hint">الرابط أو الرمز القصير</string>
+    <string name="yz_installed_count">المثبتة: %d</string>
 </resources>

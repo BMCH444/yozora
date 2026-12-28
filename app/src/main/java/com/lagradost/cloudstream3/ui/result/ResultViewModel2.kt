@@ -1941,6 +1941,7 @@ class ResultViewModel2 : ViewModel() {
     }
 
     fun reloadEpisodes() {
+        postResume()
         if (currentResponse?.isMovie() == true) {
             postMovie()
         } else {

@@ -106,6 +106,8 @@ import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.ui.settings.SettingsFragmentScreen
 import com.lagradost.cloudstream3.ui.settings.SettingsProvidersScreen.toStringRes
 import com.lagradost.cloudstream3.ui.settings.extensions.RepoAdapter.Companion.SHAREABLE_REPO_SEPARATOR
+import com.lagradost.cloudstream3.yozora.Notice
+import com.lagradost.cloudstream3.yozora.YzIcon
 import com.lagradost.cloudstream3.utils.SubtitleHelper.fromTagToLanguageName
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
@@ -296,7 +298,7 @@ object ExtensionsScreen : Screen {
                     } else if (state.searchPlugins) {
                         stringResource(R.string.search)
                     } else {
-                        stringResource(R.string.extensions)
+                        stringResource(R.string.yz_sources_title)
                     },
                     navigateUp = LocalBackPress.current,
                     actions = {
@@ -306,10 +308,11 @@ object ExtensionsScreen : Screen {
                 )
             },
             bottomBar = {
-                BottomBar(state = state, onAction = onAction)
+                if (!isLayout(PHONE)) BottomBar(state = state, onAction = onAction)
+                else if (state.repositories.sorted.isNotEmpty()) InstalledRow(state.plugins.state.downloadedAndEnabled)
             },
             floatingActionButton = {
-                if (isLayout(PHONE) && !state.searchPlugins) {
+                if (isLayout(PHONE) && !state.searchPlugins && state.repositories.sorted.isNotEmpty()) {
                     FloatingActionButton(state = state, onAction = onAction, expanded = fabExpanded)
                 }
             },
@@ -365,7 +368,7 @@ object ExtensionsScreen : Screen {
             extraDialog = false
         }, shape = RoundedShape()) {
             DropdownMenuItem(text = {
-                Text(text = stringResource(R.string.add_repository))
+                Text(text = stringResource(R.string.yz_add_source))
             }, onClick = {
                 scope.launch {
                     openRepositoryDialog(clipboard = clipboard, onAction = onAction)
@@ -539,6 +542,7 @@ object ExtensionsScreen : Screen {
         topBarFocusRequester: FocusRequester,
         focusRequester: FocusRequester,
     ) {
+        val isPhone = isLayout(PHONE)
         AddDialog(dialog = state.addDialog, onAction = onAction)
         UpdateDialog(dialog = state.updateAllPluginsDialog, onAction = onAction)
 
@@ -712,7 +716,18 @@ object ExtensionsScreen : Screen {
                     }
                 }
             } else {
-                if (state.repositories.sorted.isEmpty()) {
+                if (state.repositories.sorted.isEmpty() && isPhone) {
+                    item {
+                        val scope = rememberCoroutineScope()
+                        val clipboard = LocalClipboard.current
+                        Notice(
+                            R.drawable.yz_extension, stringResource(R.string.yz_no_sources),
+                            stringResource(R.string.yz_sources_help), button = stringResource(R.string.yz_add_source)
+                        ) {
+                            scope.launch { openRepositoryDialog(clipboard = clipboard, onAction = onAction) }
+                        }
+                    }
+                } else if (state.repositories.sorted.isEmpty()) {
                     item {
                         Text(
                             text = stringResource(R.string.blank_repo_message),
@@ -1423,7 +1438,7 @@ object ExtensionsScreen : Screen {
                 onAction(SetRepositoryDialog(null))
             },
             confirmButton = {
-                WhiteButton(text = stringResource(R.string.add_repository), onClick = {
+                WhiteButton(text = stringResource(R.string.yz_add_source), onClick = {
                     onAction(DownloadRepositoryWithDialog(url = dialog.url))
                 }, modifier = Modifier.focusRequester(nextFocusRequester))
             },
@@ -1436,7 +1451,7 @@ object ExtensionsScreen : Screen {
                 Column {
                     BlackTextField(
                         value = dialog.url,
-                        placeHolder = stringResource(R.string.repository_url_hint),
+                        placeHolder = stringResource(R.string.yz_source_hint),
                         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Uri),
                         keyboardActions = KeyboardActions(
                             onDone = {
@@ -1474,7 +1489,7 @@ object ExtensionsScreen : Screen {
                 }
             },
             title = {
-                Text(text = stringResource(R.string.add_repository))
+                Text(text = stringResource(R.string.yz_add_source))
             })
     }
 
@@ -1554,8 +1569,8 @@ object ExtensionsScreen : Screen {
         val scope = rememberCoroutineScope()
 
         ExtendedFloatingActionButton(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onBackground,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             elevation = FloatingActionButtonDefaults.elevation(
                 defaultElevation = 0.dp,
                 pressedElevation = 0.dp,
@@ -1564,12 +1579,12 @@ object ExtensionsScreen : Screen {
             ),
             expanded = expanded.value,
             text = {
-                Text(stringResource(R.string.add_repository))
+                Text(stringResource(R.string.yz_add_source))
             },
             icon = {
                 Icon(
                     painter = painterResource(R.drawable.add_24px),
-                    contentDescription = stringResource(R.string.add_repository)
+                    contentDescription = stringResource(R.string.yz_add_source)
                 )
             },
             onClick = {
@@ -1606,6 +1621,19 @@ object ExtensionsScreen : Screen {
                 AddRepositoryDialog(url = url)
             )
         )
+    }
+
+    /** Opens the list of everything that is installed. */
+    @Composable
+    private fun InstalledRow(count: Int) {
+        Row(
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable { openInstalledPlugins() }.padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(stringResource(R.string.yz_installed_count, count), Modifier.weight(1f))
+            YzIcon(R.drawable.yz_chevron)
+        }
     }
 
     @Composable
