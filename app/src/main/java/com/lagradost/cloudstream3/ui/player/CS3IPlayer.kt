@@ -320,10 +320,13 @@ class CS3IPlayer : IPlayer {
         }
 
         // we want autoplay because of TV and UX
-        isPlaying = autoPlay ?: isPlaying
+        val shouldPlay = autoPlay ?: isPlaying
 
         // release the current exoplayer and cache
         releasePlayer()
+
+        // Releasing pauses the old player, which reports back that nothing is playing. The new link would start paused
+        isPlaying = shouldPlay
 
         pendingPreview = null
         if (link != null) {

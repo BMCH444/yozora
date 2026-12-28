@@ -125,11 +125,10 @@ class YozoraLogicTest {
         val clock = WatchClock()
         assertEquals(0, clock.tick(1_000, true))
         assertEquals(1_000, clock.tick(2_000, true))
-        assertEquals(0, clock.tick(3_000, false))
+        assertEquals(1_000, clock.tick(3_000, false))
+        assertEquals(0, clock.tick(8_000, false))
         assertEquals(0, clock.tick(9_000, true))
-        assertEquals(500, clock.tick(9_500, true))
-        // The phone slept
-        assertEquals(0, clock.tick(900_000, true))
+        assertEquals(600_000, clock.tick(609_000, false))
     }
 
     @Test

@@ -33,16 +33,11 @@ fun weekOf(today: Long, days: Map<Long, DayWatched>) =
 class WatchClock {
     private var last: Long? = null
 
-    /** Returns the milliseconds since the last call. A long gap means it was not playing in between. */
+    /** Has to be called whenever [playing] changes. Returns the milliseconds that were played since the last call. */
     fun tick(now: Long, playing: Boolean): Long {
-        val before = last
+        val passed = last?.let { now - it } ?: 0
         last = if (playing) now else null
-        val passed = if (before == null) 0 else now - before
-        return if (playing && passed in 1..MAX_GAP) passed else 0
-    }
-
-    private companion object {
-        const val MAX_GAP = 15_000L
+        return passed.coerceAtLeast(0)
     }
 }
 

@@ -5,7 +5,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,11 +62,22 @@ fun PreferenceScreen(
                             PreferenceGroupHeader(title = preference.title)
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                    // One rounded panel for the whole group. Items that are not shown have no corners
+                    val first = preference.preferenceItems.indexOfFirst { it.enabled }
+                    val last = preference.preferenceItems.indexOfLast { it.enabled }
+                    itemsIndexed(preference.preferenceItems) { index, item ->
+                        val top = if (index == first) 20.dp else 0.dp
+                        val bottom = if (index == last) 20.dp else 0.dp
+                        Box(
+                            Modifier.padding(horizontal = 16.dp)
+                                .clip(RoundedCornerShape(top, top, bottom, bottom))
+                                .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.07f)),
+                        ) {
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                            )
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {

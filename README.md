@@ -15,6 +15,8 @@ A video app for Android, based on [CloudStream](https://github.com/recloudstream
 Everything CloudStream does, with Yozora's own look:
 
 * Extensions, bookmarks, downloads, subtitles and Chromecast.
+* Films, series, anime and more in one place, genres, and one search over all sources.
+* Watch upright with the episodes under the video. Dead and slow links are changed by themselves.
 * A night-blue theme, next to all of CloudStream's themes.
 * No ads and no tracking.
 * Installs beside CloudStream without touching it.
@@ -36,6 +38,8 @@ Yozora is built on the work of
 with CloudStream, so please report Yozora's issues here and not to them.
 
 Yozora has no affiliation with the content providers available through extensions, and hosts no content.
+
+Genres use the TMDB API but Yozora is not endorsed or certified by [TMDB](https://www.themoviedb.org).
 
 ## License
 

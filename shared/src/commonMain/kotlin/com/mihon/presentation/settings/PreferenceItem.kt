@@ -186,7 +186,7 @@ internal fun PreferenceItem(
                             }
                         }
                     },
-                    titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = TitleFontSize),
+                    titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = TitleFontSize, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
                     modifier = Modifier.padding(
                         horizontal = PrefsHorizontalPadding,
                         vertical = PrefsVerticalPadding,

@@ -228,7 +228,7 @@ private fun SwitchRow(on: Boolean, title: Int, detail: Int?, onChange: (Boolean)
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
-            Text(stringResource(title), fontSize = 16.sp)
+            Text(stringResource(title), fontSize = 16.sp, color = MaterialTheme.colorScheme.onBackground)
             if (detail != null) Text(stringResource(detail), fontSize = 13.sp, color = mutedColor)
         }
         Switch(on, null)

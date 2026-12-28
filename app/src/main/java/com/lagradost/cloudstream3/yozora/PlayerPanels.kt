@@ -118,7 +118,7 @@ private fun Panel(title: String, startAt: Int, close: () -> Unit, content: LazyL
             val size = if (upright) Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.62f).dp)
             else Modifier.width(340.dp).fillMaxHeight()
             Column(
-                size.clip(shape).background(Night).clickable(interactionSource = null, indication = null) {}
+                size.clip(shape).background(if (UIHelper.keepSystemBars) Color(0xFF161D3F) else Night).clickable(interactionSource = null, indication = null) {}
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp, top = 12.dp, bottom = 4.dp),

@@ -1,5 +1,7 @@
 package com.lagradost.cloudstream3.yozora
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.ui.search.SearchSuggestionApi.TMDB_API_KEY
@@ -44,18 +46,20 @@ data class TmdbItem(
 }
 
 object TmdbBrowse {
+    internal var address = "https://api.themoviedb.org/3"
+
     /** The best known titles of a genre. The names are in English, because that is what sources search by. */
-    suspend fun genre(genre: Genre, isMovie: Boolean, page: Int): List<KnownTitle> {
-        val id = (if (isMovie) genre.movieId else genre.seriesId) ?: return emptyList()
+    suspend fun genre(genre: Genre, isMovie: Boolean, page: Int): List<KnownTitle> = withContext(Dispatchers.IO) {
+        val id = (if (isMovie) genre.movieId else genre.seriesId) ?: return@withContext emptyList()
         val answer = app.get(
-            "https://api.themoviedb.org/3/discover/${if (isMovie) "movie" else "tv"}",
+            "$address/discover/${if (isMovie) "movie" else "tv"}",
             params = mapOf(
                 "api_key" to TMDB_API_KEY, "with_genres" to "$id", "sort_by" to "popularity.desc",
                 "vote_count.gte" to "80", "include_adult" to "false", "language" to "en-US", "page" to "$page"
             ),
             cacheTime = 60 * 12
         ).parsed<TmdbPage>()
-        if (page > (answer.totalPages ?: page)) return emptyList()
-        return answer.results.orEmpty().mapNotNull { it.toTitle(isMovie) }
+        if (page > (answer.totalPages ?: page)) return@withContext emptyList()
+        answer.results.orEmpty().mapNotNull { it.toTitle(isMovie) }
     }
 }

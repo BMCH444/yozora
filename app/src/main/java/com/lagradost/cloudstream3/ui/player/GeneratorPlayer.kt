@@ -267,6 +267,11 @@ class GeneratorPlayer : FullScreenPlayer() {
     override val hasUpright: Boolean get() = isLayout(PHONE)
     private val below = mutableStateOf<UprightInfo?>(null)
 
+    override fun onShapeChanged() {
+        playerBinding?.playerSkipEpisode?.isVisible =
+            !isUpright && playerBinding?.playerSkipOp?.isVisible != true && viewModel.hasNextEpisode() == true
+    }
+
     /** Fills the page under the video. */
     private fun updateBelow() {
         if (!hasUpright) return
@@ -390,15 +395,33 @@ class GeneratorPlayer : FullScreenPlayer() {
 
     private val watchClock = WatchClock()
     private var watchedMillis = 0L
+    private var countingJob: Job? = null
 
     /** The video that was watched to the end, until the player leaves it. */
     private var finishedId: Int? = null
     private var lastPercentage = 0L
 
-    private fun countWatching(percentage: Long) {
-        watchedMillis += watchClock.tick(SystemClock.elapsedRealtime(), player.getIsPlaying())
-        if (watchedMillis >= 15_000) saveWatched()
+    /** The player only reports its position when something changes, so the time is also counted while it plays. */
+    private fun keepCounting() {
+        countTime()
+        countingJob?.cancel()
+        if (currentPlayerStatus != CSPlayerLoading.IsPlaying || view == null) return
+        countingJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (true) {
+                delay(10_000)
+                countTime()
+            }
+        }
+    }
 
+    private fun countTime(playing: Boolean = currentPlayerStatus == CSPlayerLoading.IsPlaying) {
+        val type = (currentMeta as? ResultEpisode)?.tvType
+        val counts = type?.isLiveStream() != true && type != TvType.NSFW
+        watchedMillis += watchClock.tick(SystemClock.elapsedRealtime(), playing && counts)
+        if (watchedMillis >= 10_000 || !playing) saveWatched()
+    }
+
+    private fun checkFinished(percentage: Long) {
         lastPercentage = percentage
         val id = viewModel.state.generatorState?.id ?: return
         if (percentage < NEXT_WATCH_EPISODE_PERCENTAGE || finishedId == id) return
@@ -417,6 +440,7 @@ class GeneratorPlayer : FullScreenPlayer() {
 
     /** The video is closed now, so a downloaded one can go. */
     private fun leftVideo() {
+        countTime(playing = false)
         saveWatched()
         val id = finishedId ?: return
         finishedId = null
@@ -426,6 +450,7 @@ class GeneratorPlayer : FullScreenPlayer() {
 
     override fun playerStatusChanged() {
         super.playerStatusChanged()
+        keepCounting()
         watchForStalls()
         if (player.getIsPlaying()) {
             viewModel.forceClearCache = false
@@ -2155,7 +2180,8 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
 
         val percentage = position * 100L / duration
-        countWatching(percentage)
+        countTime()
+        checkFinished(percentage)
 
         DataStoreHelper.setViewPosAndResume(
             viewModel.state.generatorState?.id,

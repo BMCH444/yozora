@@ -13,6 +13,7 @@ import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferre
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -76,7 +77,7 @@ object OtherSources {
     class Found(val source: String, val page: LoadResponse, val generator: RepoLinkGenerator, val index: Int)
 
     /** The same episode or film in a source that was not tried yet. */
-    suspend fun sameEpisode(context: Context, page: LoadResponse, episode: ResultEpisode, tried: MutableSet<String>): Found? {
+    suspend fun sameEpisode(context: Context, page: LoadResponse, episode: ResultEpisode, tried: MutableSet<String>): Found? = withContext(Dispatchers.IO) {
         val year = page.year
         var candidates = KnownSources.of(page.url).filter { it.apiName !in tried }
         if (candidates.isEmpty()) candidates = find(context, listOf(page.name), page.type.toKind(), year, tried.toSet())
@@ -91,7 +92,7 @@ object OtherSources {
                 for (list in episodeLists(other)) {
                     val index = if (list.size == 1 && page.type.toKind() == TitleKind.Movie) 0
                     else samePlace(episode.place(), list.map { it.place() }) ?: continue
-                    return Found(api.name, other, RepoLinkGenerator(list, other), index)
+                    return@withContext Found(api.name, other, RepoLinkGenerator(list, other), index)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -99,6 +100,6 @@ object OtherSources {
                 // A page that cannot be read is the same as one that is not there
             }
         }
-        return null
+        null
     }
 }

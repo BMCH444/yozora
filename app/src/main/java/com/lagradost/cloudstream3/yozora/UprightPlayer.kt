@@ -139,7 +139,7 @@ private fun About(info: UprightInfo) {
     ) {
         if (info.facts.isNotEmpty()) Text(info.facts, fontSize = 13.sp, color = mutedColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (info.plot.isNotEmpty()) Text(
-            info.plot, fontSize = 14.sp, lineHeight = 21.sp, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
+            info.plot, Modifier.fillMaxWidth(), textAlign = readingSide(info.plot), fontSize = 14.sp, lineHeight = 21.sp, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f)
         )
     }

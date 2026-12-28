@@ -310,9 +310,9 @@ object ExtensionsScreen : Screen {
             },
             bottomBar = {
                 if (!isLayout(PHONE)) BottomBar(state = state, onAction = onAction)
-                else if (state.repositories.sorted.isNotEmpty()) Column {
+                else Column {
                     HealthRow()
-                    InstalledRow(state.plugins.state.downloadedAndEnabled)
+                    if (state.repositories.sorted.isNotEmpty()) InstalledRow(state.plugins.state.downloadedAndEnabled)
                 }
             },
             floatingActionButton = {

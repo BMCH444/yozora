@@ -557,7 +557,8 @@ private fun Plot(data: ResultData) {
             airing.joinToString(" "), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = accentText
         )
         Text(
-            data.plotText.text().orEmpty(), fontSize = 15.sp, lineHeight = 23.sp,
+            data.plotText.text().orEmpty(), Modifier.fillMaxWidth(), fontSize = 15.sp, lineHeight = 23.sp,
+            textAlign = readingSide(data.plotText.text().orEmpty()),
             maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f)
         )

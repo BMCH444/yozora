@@ -128,7 +128,7 @@ class BrowseModel : ViewModel() {
         val seen = HashSet<String>()
         return list("section $source $index") { page, add ->
             val api = getApiFromNameNull(source) ?: throw IllegalStateException("No source $source")
-            when (val answer = APIRepository(api).getMainPage(page, index)) {
+            when (val answer = withContext(Dispatchers.IO) { APIRepository(api).getMainPage(page, index) }) {
                 is Resource.Success -> add(answer.value.flatMap { it?.items.orEmpty() }.flatMap { it.list }.filter { seen.add(it.url) })
                 is Resource.Failure -> throw IllegalStateException(answer.errorString)
                 else -> Unit

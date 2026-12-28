@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.yozora
 
+import androidx.core.text.BidiFormatter
 import android.app.Activity
 import android.content.Context
 import android.os.Build
@@ -419,3 +420,10 @@ fun Modifier.posterShape() = fillMaxWidth().aspectRatio(2f / 3f)
 fun Activity?.goBack() {
     (this as? FragmentActivity)?.popCurrentPage()
 }
+
+/**
+ * Where a long text begins. A text in the other direction than the screen would otherwise start at the wrong side,
+ * and lose the beginning of its last line when it is cut.
+ */
+fun readingSide(text: String): TextAlign =
+    if (BidiFormatter.getInstance().isRtl(text)) TextAlign.Right else TextAlign.Left

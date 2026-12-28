@@ -37,7 +37,7 @@ object SmartDownloads {
     fun onWatched(context: Context, episode: ExtractorUri) {
         val id = episode.id ?: return
         val series = episode.parentId?.takeIf { it != id } ?: return
-        if (!YozoraPrefs.downloadNext.isOn || episode.episode == null) return
+        if (!YozoraPrefs.downloadNext.isOn || YozoraPrefs.incognito.isOn || episode.episode == null) return
         setKey(WAITING, "$series", id)
         fetchWaiting(context)
     }

@@ -384,6 +384,8 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
         }
     }
 
+    protected open fun onShapeChanged() {}
+
     /** Puts the video where it belongs for the way the phone is held. */
     private fun applyShape() {
         if (!hasUpright) return
@@ -411,7 +413,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
         // Under the video there is room for these, on it there is not
         listOf(R.id.yz_player_subs, R.id.yz_player_more).forEach { root.findViewById<View>(it)?.isVisible = !isUpright }
-        if (isUpright) playerBinding?.playerSkipEpisode?.isVisible = false
+        onShapeChanged()
         root.findViewById<MaterialButton>(R.id.yz_player_rotate)?.apply {
             setIconResource(if (isUpright) R.drawable.yz_fullscreen else R.drawable.yz_rotate)
             contentDescription = getString(if (isUpright) R.string.yz_fullscreen else R.string.yz_rotate)
@@ -462,6 +464,8 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             ) else -sStyle.elevation.toPx
 
             sView.animateY(move.toFloat())
+            // The upright video is too low to have the buttons and the subtitles at the same time
+            sView.animate().alpha(if (isUpright && isShowing) 0f else 1f).setDuration(200).start()
         }
 
     private fun View.animateY(value: Float) {

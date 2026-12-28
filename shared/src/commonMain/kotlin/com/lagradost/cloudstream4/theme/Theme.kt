@@ -1,5 +1,10 @@
 package com.lagradost.cloudstream4.theme
 
+import androidx.compose.material3.Typography
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.animation.core.InfiniteTransition
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -96,6 +101,10 @@ private fun CloudStreamColorScheme.toMaterial3ColorScheme() = if (isLight) {
         surface = surface,
         surfaceVariant = surfaceVariant,
         surfaceContainer = surfaceContainer,
+        // Otherwise switches and pills keep the brown grey of Material
+        surfaceContainerHigh = surfaceVariant,
+        surfaceContainerHighest = surfaceVariant,
+        outline = onSurfaceVariant,
         onBackground = onBackground,
         onSurface = onBackground,
         onSurfaceVariant = onSurfaceVariant,
@@ -118,6 +127,16 @@ fun CloudStreamPreviewTheme(content: @Composable () -> Unit) {
     CloudStreamTheme(content = content)
 }
 
+/**
+ * Titles and plots are often in another language than the app. Each text is read in its own direction,
+ * otherwise a cut English title loses its beginning in Arabic, but it stays on the side where the app starts.
+ */
+@Composable
+private fun Typography.forBothDirections(): Typography {
+    val side = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
+    return copy(bodyLarge = bodyLarge.copy(textDirection = TextDirection.Content, textAlign = side))
+}
+
 @Composable
 fun CloudStreamTheme(
     mode: CloudStreamThemeMode = CloudStreamThemeMode.FollowSystem,
@@ -131,7 +150,7 @@ fun CloudStreamTheme(
         MaterialTheme(
             colorScheme = csColors.toMaterial3ColorScheme(),
             content = content,
-            typography = AppFont.typography
+            typography = AppFont.typography.forBothDirections()
         )
     }
 }

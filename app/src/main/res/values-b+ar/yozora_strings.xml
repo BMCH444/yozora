@@ -90,7 +90,7 @@
     <string name="yz_look">المظهر</string>
     <string name="yz_look_text">السمة واللون</string>
     <string name="yz_accounts">الحسابات المرتبطة</string>
-    <string name="yz_accounts_text">AniList وMyAnimeList والترجمة</string>
+    <string name="yz_accounts_text">حسابات AniList وMyAnimeList والترجمة</string>
     <string name="yz_privacy">الخصوصية والنسخ</string>
     <string name="yz_privacy_text">قفل التطبيق والحفظ والاسترجاع</string>
     <string name="yz_advanced">إعدادات متقدمة</string>
