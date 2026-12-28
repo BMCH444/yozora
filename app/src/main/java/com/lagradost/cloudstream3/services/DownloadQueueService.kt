@@ -12,6 +12,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.PendingIntentCompat
+import com.lagradost.cloudstream3.yozora.SmartDownloads
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.MainActivity.Companion.lastError
@@ -127,6 +128,8 @@ class DownloadQueueService : Service() {
         }
     }
 
+    private val wifiGuard by lazy { SmartDownloads.WifiGuard(this) }
+
     // We always need to listen to events, even before the download is launched.
     // Stopping link loading is an event which can trigger before downloading.
     val downloadEventListener = { event: Pair<Int, VideoDownloadManager.DownloadActionType> ->
@@ -163,6 +166,7 @@ class DownloadQueueService : Service() {
         }
 
         downloadEvent += downloadEventListener
+        wifiGuard.start()
 
         val queueJob = ioSafe {
             // Ensure this is up to date to prevent race conditions with MainActivity launches
@@ -222,7 +226,7 @@ class DownloadQueueService : Service() {
                     )
 
                     // Cant start multiple downloads at once. If this is rerun it may start too many downloads.
-                    if (newDownloads > 0) {
+                    if (newDownloads > 0 && SmartDownloads.mayStart(context)) {
                         _downloadInstances.update { instances ->
                             val downloadInstance = DownloadQueueManager.popQueue(context)
                             if (downloadInstance != null) {
@@ -261,6 +265,7 @@ class DownloadQueueService : Service() {
     override fun onDestroy() {
         Log.d(TAG, "Download queue service stopped.")
         downloadEvent -= downloadEventListener
+        wifiGuard.stop()
         isRunning = false
         super.onDestroy()
     }

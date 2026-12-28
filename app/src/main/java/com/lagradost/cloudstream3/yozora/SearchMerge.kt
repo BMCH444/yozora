@@ -16,6 +16,7 @@ data class TitleGroup(
 ) {
     val best: SearchResponse get() = results.firstOrNull { !it.posterUrl.isNullOrBlank() } ?: results.first()
     val sourceCount: Int get() = results.distinctBy { it.apiName }.size
+    val categories: Set<Category> get() = results.mapNotNull { Category.of(it.type) }.toSet()
 }
 
 enum class TitleKind { Movie, Series, Anime, Other }
@@ -60,46 +61,67 @@ fun titleKey(name: String): String {
 private fun sameKind(a: TitleKind, b: TitleKind) = a == b || a == TitleKind.Other || b == TitleKind.Other
 private fun sameYear(a: Int?, b: Int?) = a == null || b == null || kotlin.math.abs(a - b) <= 1
 
+/** Collects titles one by one and joins the ones that are the same. The order never changes. */
+class TitleMerger {
+    private val groups = ArrayList<TitleGroup>()
+    private val places = HashMap<String, MutableList<Int>>()
+
+    val list: List<TitleGroup> get() = groups.toList()
+
+    fun add(item: SearchResponse) {
+        val sameName = places.getOrPut(titleKey(item.name)) { mutableListOf() }
+        val kind = item.type.toKind()
+        val year = item.releaseYear
+        val at = sameName.firstOrNull { sameKind(groups[it].kind, kind) && sameYear(groups[it].year, year) }
+        if (at == null) {
+            sameName += groups.size
+            groups += TitleGroup(item.name, year, kind, listOf(item))
+            return
+        }
+        val old = groups[at]
+        if (old.results.any { it.apiName == item.apiName && it.url == item.url }) return
+        groups[at] = old.copy(
+            year = old.year ?: year,
+            kind = if (old.kind == TitleKind.Other) kind else old.kind,
+            results = old.results + item
+        )
+    }
+}
+
 /**
  * Joins the results of all the sources into one list without repeated titles.
  * Titles closest to the [query] come first, then the order each source gave.
  */
 fun mergeResults(query: String, perSource: Collection<List<SearchResponse>>): List<TitleGroup> {
-    val groups = LinkedHashMap<String, MutableList<TitleGroup>>()
-    val longest = perSource.maxOfOrNull { it.size } ?: 0
-
-    for (index in 0 until longest) {
-        for (source in perSource) {
-            val item = source.getOrNull(index) ?: continue
-            val sameName = groups.getOrPut(titleKey(item.name)) { mutableListOf() }
-            val kind = item.type.toKind()
-            val year = item.releaseYear
-            val at = sameName.indexOfFirst { sameKind(it.kind, kind) && sameYear(it.year, year) }
-            if (at < 0) {
-                sameName += TitleGroup(item.name, year, kind, listOf(item))
-            } else {
-                val old = sameName[at]
-                if (old.results.any { it.apiName == item.apiName && it.url == item.url }) continue
-                sameName[at] = old.copy(
-                    year = old.year ?: year,
-                    kind = if (old.kind == TitleKind.Other) kind else old.kind,
-                    results = old.results + item
-                )
-            }
-        }
+    val merger = TitleMerger()
+    for (index in 0 until (perSource.maxOfOrNull { it.size } ?: 0)) {
+        perSource.forEach { source -> source.getOrNull(index)?.let(merger::add) }
     }
 
     val wanted = titleKey(query)
-    return groups.flatMap { (key, list) ->
-        val rank = when {
+    return merger.list.sortedBy {
+        val key = titleKey(it.name)
+        when {
             key == wanted -> 0
             key.startsWith(wanted) -> 1
             key.contains(wanted) -> 2
             else -> 3
         }
-        list.map { rank to it }
-    }.sortedBy { it.first }.map { it.second }
+    }
 }
+
+/** The one that is really the title we look for, not only a similar name. */
+fun findMatch(groups: List<TitleGroup>, names: List<String>, kind: TitleKind, year: Int?): TitleGroup? {
+    val keys = names.map(::titleKey).toSet()
+    val same = groups.filter {
+        titleKey(it.name) in keys && looseKind(it.kind, kind) && sameYear(it.year, year)
+    }
+    // The year is the only thing that tells remakes apart
+    return same.firstOrNull { year != null && it.year == year } ?: same.firstOrNull()
+}
+
+/** Sources often call an anime a film or a series. */
+private fun looseKind(a: TitleKind, b: TitleKind) = sameKind(a, b) || a == TitleKind.Anime || b == TitleKind.Anime
 
 /** Remembers which sources have a title, so its page can offer them. */
 object KnownSources {

@@ -67,7 +67,7 @@ import com.lagradost.cloudstream4.theme.perfToColor
 import com.mihon.common.preference.PreferenceData
 import com.mihon.presentation.settings.collectAsState
 
-private enum class MeSheet { Player, Look, Privacy }
+private enum class MeSheet { Player, Look, Privacy, Stats }
 
 @Composable
 fun MeScreen() {
@@ -107,6 +107,11 @@ fun MeScreen() {
             }
 
             Spacer(Modifier.height(18.dp))
+            Row(
+                Modifier.padding(horizontal = ScreenPadding).fillMaxWidth().clip(PanelShape).background(panelColor)
+            ) { SwitchRow(YozoraPrefs.incognito, R.string.yz_incognito, R.string.yz_incognito_text) }
+            Spacer(Modifier.height(10.dp))
+            MeRow(R.drawable.yz_clock, R.string.yz_stats, R.string.yz_stats_text) { sheet = MeSheet.Stats }
             MeRow(R.drawable.yz_download, R.string.title_downloads) { activity.navigate(R.id.navigation_downloads) }
             MeRow(R.drawable.yz_extension, R.string.yz_sources_title, R.string.yz_sources_text) {
                 activity.navigate(R.id.navigation_settings_extensions)
@@ -142,7 +147,11 @@ fun MeScreen() {
             SwitchRow(player.swipeVerticalEnabled, R.string.yz_swipe_vertical)
             SwitchRow(player.swipeHorizontalEnabled, R.string.yz_swipe_horizontal)
             SwitchRow(player.pipEnabled, R.string.yz_pip, R.string.yz_pip_text)
+            SwitchRow(YozoraPrefs.startFullscreen, R.string.yz_start_fullscreen, R.string.yz_start_fullscreen_text)
+            SwitchRow(YozoraPrefs.switchSlowLinks, R.string.yz_switch_links, R.string.yz_switch_links_text)
         }
+
+        MeSheet.Stats -> StatsSheet { sheet = null }
 
         MeSheet.Look -> LookSheet(settings.ui.theme, settings.ui.primaryColor) { sheet = null }
 
@@ -202,8 +211,19 @@ private fun MeRow(@DrawableRes icon: Int, title: Int, detail: Int? = null, onCli
 @Composable
 private fun SwitchRow(preference: PreferenceData<Boolean>, title: Int, detail: Int? = null, allow: (Boolean) -> Boolean = { true }) {
     val on by preference.collectAsState()
+    SwitchRow(on, title, detail) { if (allow(it)) preference.set(it) }
+}
+
+@Composable
+fun SwitchRow(choice: YozoraSwitch, title: Int, detail: Int? = null) {
+    val on by choice.flow.collectAsState()
+    SwitchRow(on, title, detail) { choice.isOn = it }
+}
+
+@Composable
+private fun SwitchRow(on: Boolean, title: Int, detail: Int?, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { if (allow(it)) preference.set(it) }
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 24.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

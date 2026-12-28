@@ -17,6 +17,7 @@ import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safeApiCall
 import com.lagradost.cloudstream3.newSearchResponseList
+import com.lagradost.cloudstream3.yozora.SourceHealth
 import com.lagradost.cloudstream3.utils.Coroutines.atomicListOf
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import kotlinx.coroutines.CoroutineScope
@@ -127,7 +128,7 @@ class APIRepository(val api: MainAPI) {
                     ?: throw ErrorLoadingException())
                 //                .filter { typesActive.contains(it.type) }
             }
-        }
+        }.also { SourceHealth.record(name, it is Resource.Success) }
     }
 
     suspend fun quickSearch(query: String): Resource<SearchResponseList> {
@@ -189,7 +190,7 @@ class APIRepository(val api: MainAPI) {
                     }
                 }
             }
-        }
+        }.also { SourceHealth.record(name, it is Resource.Success) }
     }
 
     suspend fun extractorVerifierJob(extractorData: String?) {

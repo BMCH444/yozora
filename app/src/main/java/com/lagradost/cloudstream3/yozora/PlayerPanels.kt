@@ -53,6 +53,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.lagradost.cloudstream3.R
+import com.lagradost.cloudstream3.utils.UIHelper
 import com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings
 
 private val Night = Color(0xF20B0F24)
@@ -94,7 +95,7 @@ fun Activity.showPlayerPanel(
         WindowCompat.setDecorFitsSystemWindows(this, false)
         WindowCompat.getInsetsController(this, decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
+            if (!UIHelper.keepSystemBars) hide(WindowInsetsCompat.Type.systemBars())
         }
     }
     dialog.show()

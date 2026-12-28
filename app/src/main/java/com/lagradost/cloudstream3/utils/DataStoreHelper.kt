@@ -28,6 +28,7 @@ import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.library.ListSorting
 import com.lagradost.cloudstream3.ui.player.ExtractorUri
 import com.lagradost.cloudstream3.ui.player.NEXT_WATCH_EPISODE_PERCENTAGE
+import com.lagradost.cloudstream3.yozora.YozoraPrefs
 import com.lagradost.cloudstream3.ui.result.EpisodeSortType
 import com.lagradost.cloudstream3.ui.result.ResultEpisode
 import com.lagradost.cloudstream3.ui.result.VideoWatchState
@@ -717,6 +718,7 @@ object DataStoreHelper {
             return
         }
         oldData = newData
+        if (YozoraPrefs.incognito.isOn) return
         setViewPos(id, position, duration)
         if (id != null) {
             when (val meta = currentEpisode) {

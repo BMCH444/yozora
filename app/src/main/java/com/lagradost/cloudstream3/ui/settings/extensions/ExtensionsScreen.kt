@@ -107,6 +107,7 @@ import com.lagradost.cloudstream3.ui.settings.SettingsFragmentScreen
 import com.lagradost.cloudstream3.ui.settings.SettingsProvidersScreen.toStringRes
 import com.lagradost.cloudstream3.ui.settings.extensions.RepoAdapter.Companion.SHAREABLE_REPO_SEPARATOR
 import com.lagradost.cloudstream3.yozora.Notice
+import com.lagradost.cloudstream3.yozora.HealthRow
 import com.lagradost.cloudstream3.yozora.YzIcon
 import com.lagradost.cloudstream3.utils.SubtitleHelper.fromTagToLanguageName
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji
@@ -309,7 +310,10 @@ object ExtensionsScreen : Screen {
             },
             bottomBar = {
                 if (!isLayout(PHONE)) BottomBar(state = state, onAction = onAction)
-                else if (state.repositories.sorted.isNotEmpty()) InstalledRow(state.plugins.state.downloadedAndEnabled)
+                else if (state.repositories.sorted.isNotEmpty()) Column {
+                    HealthRow()
+                    InstalledRow(state.plugins.state.downloadedAndEnabled)
+                }
             },
             floatingActionButton = {
                 if (isLayout(PHONE) && !state.searchPlugins && state.repositories.sorted.isNotEmpty()) {

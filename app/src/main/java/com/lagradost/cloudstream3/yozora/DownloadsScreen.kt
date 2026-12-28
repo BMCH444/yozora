@@ -1,5 +1,11 @@
 package com.lagradost.cloudstream3.yozora
 
+import com.lagradost.cloudstream3.utils.downloader.DownloadQueueManager
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.collectAsState
 import android.text.format.Formatter
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -61,13 +67,23 @@ fun DownloadsScreen(model: DownloadViewModel) {
     val used by model.downloadBytes.watch()
     val free by model.availableBytes.watch()
     val queueModel = viewModel<DownloadQueueViewModel>()
+    var choosing by remember { mutableStateOf(false) }
     val running by queueModel.childCards.watch(emptyList()) {
         (it?.currentDownloads.orEmpty() + it?.queue.orEmpty()).distinctBy { item -> item.id }
     }
 
     Page {
         Column {
-            PageHeader(stringResource(R.string.title_downloads), { activity.goBack() })
+            PageHeader(stringResource(R.string.title_downloads), { activity.goBack() }) {
+                RoundButton(
+                    R.drawable.yz_tune, stringResource(R.string.yz_smart_downloads), background = Color.Transparent,
+                    tint = MaterialTheme.colorScheme.onBackground
+                ) { choosing = true }
+            }
+            val wifiOnly by YozoraPrefs.downloadOnWifiOnly.flow.collectAsState()
+            if (running.isNotEmpty() && wifiOnly && !SmartDownloads.mayStart(context)) Text(
+                stringResource(R.string.yz_waiting_wifi), Modifier.padding(ScreenPadding, 6.dp), fontSize = 14.sp, color = accentText
+            )
             LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding) {
                 val usedBytes = used ?: 0
                 val freeBytes = free ?: 0
@@ -132,6 +148,19 @@ fun DownloadsScreen(model: DownloadViewModel) {
             }
         }
     }
+    if (choosing) SmartSheet {
+        choosing = false
+        // A queue that was waiting for the Wi-Fi may go on now
+        DownloadQueueManager.forceRefreshQueue()
+    }
+}
+
+/** What downloads may do without being asked. */
+@Composable
+private fun SmartSheet(onClose: () -> Unit) = Sheet(stringResource(R.string.yz_smart_downloads), onClose) {
+    SwitchRow(YozoraPrefs.downloadOnWifiOnly, R.string.yz_wifi_only, R.string.yz_wifi_only_text)
+    SwitchRow(YozoraPrefs.downloadNext, R.string.yz_download_next, R.string.yz_download_next_text)
+    SwitchRow(YozoraPrefs.deleteWatched, R.string.yz_delete_watched, R.string.yz_delete_watched_text)
 }
 
 private fun toggle(episode: DownloadObjects.DownloadEpisodeCached, state: DownloadState) = handleDownloadClick(

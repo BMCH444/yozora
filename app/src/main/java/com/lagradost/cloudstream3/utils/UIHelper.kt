@@ -343,7 +343,11 @@ object UIHelper {
         }
     }
 
+    /** The upright player keeps the clock and the battery in sight. */
+    var keepSystemBars = false
+
     fun Activity.hideSystemUI() {
+        if (keepSystemBars) return showSystemUI()
         // Enables regular immersive mode.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val controller = WindowCompat.getInsetsController(window, window.decorView)

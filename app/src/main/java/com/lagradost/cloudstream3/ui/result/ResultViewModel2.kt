@@ -616,6 +616,198 @@ class ResultViewModel2 : ViewModel() {
             return name
         }
 
+        /** Every episode of a page, for each season and dub, with the ids the whole app uses. */
+        fun buildEpisodes(
+            loadResponse: LoadResponse, mainId: Int, fillers: Set<Int> = emptySet()
+        ): Map<EpisodeIndexer, List<ResultEpisode>> = when (loadResponse) {
+            is AnimeLoadResponse -> {
+                val existingEpisodes = HashSet<Int>()
+                val episodes: MutableMap<EpisodeIndexer, MutableList<ResultEpisode>> =
+                    mutableMapOf()
+                loadResponse.episodes.map { ep ->
+                    val idIndex = ep.key.id
+                    for ((index, i) in ep.value.withIndex()) {
+                        val episode = i.episode ?: (index + 1)
+                        val id =
+                            mainId + episode + idIndex * 1_000_000 + (i.season?.times(10_000)
+                                ?: 0)
+
+                        val totalIndex =
+                            i.season?.let { season ->
+                                loadResponse.getTotalEpisodeIndex(
+                                    episode,
+                                    season
+                                )
+                            }
+
+                        if (!existingEpisodes.contains(id)) {
+                            existingEpisodes.add(id)
+                            val seasonData = loadResponse.seasonNames.getSeason(i.season)
+                            val eps =
+                                buildResultEpisode(
+                                    loadResponse.name,
+                                    filterName(i.name),
+                                    i.posterUrl,
+                                    episode,
+                                    i.season,
+                                    if (seasonData != null) seasonData.displaySeason else i.season,
+                                    i.data,
+                                    loadResponse.apiName,
+                                    id,
+                                    index,
+                                    i.score,
+                                    i.description,
+                                    fillers.contains(episode),
+                                    loadResponse.type,
+                                    mainId,
+                                    totalIndex,
+                                    airDate = i.date,
+                                    runTime = i.runTime,
+                                    seasonData = seasonData,
+                                )
+
+                            val season = eps.seasonIndex ?: 0
+                            val indexer = EpisodeIndexer(ep.key, season)
+                            episodes[indexer]?.add(eps) ?: run {
+                                episodes[indexer] = mutableListOf(eps)
+                            }
+                        }
+                    }
+                }
+                episodes
+            }
+
+            is TvSeriesLoadResponse -> {
+                val episodes: MutableMap<EpisodeIndexer, MutableList<ResultEpisode>> =
+                    mutableMapOf()
+                val existingEpisodes = HashSet<Int>()
+                for ((index, episode) in loadResponse.episodes.sortedBy {
+                    (it.season?.times(10_000) ?: 0) + (it.episode ?: 0)
+                }.withIndex()) {
+                    val episodeIndex = episode.episode ?: (index + 1)
+                    val id =
+                        mainId + (episode.season?.times(100_000) ?: 0) + episodeIndex + 1
+                    if (!existingEpisodes.contains(id)) {
+                        existingEpisodes.add(id)
+                        val seasonData =
+                            loadResponse.seasonNames.getSeason(episode.season)
+
+                        val totalIndex =
+                            episode.season?.let { season ->
+                                loadResponse.getTotalEpisodeIndex(
+                                    episodeIndex,
+                                    season
+                                )
+                            }
+
+                        val ep =
+                            buildResultEpisode(
+                                loadResponse.name,
+                                filterName(episode.name),
+                                episode.posterUrl,
+                                episodeIndex,
+                                episode.season,
+                                if (seasonData != null) seasonData.displaySeason else episode.season,
+                                episode.data,
+                                loadResponse.apiName,
+                                id,
+                                index,
+                                episode.score,
+                                episode.description,
+                                null,
+                                loadResponse.type,
+                                mainId,
+                                totalIndex,
+                                airDate = episode.date,
+                                runTime = episode.runTime,
+                                seasonData = seasonData,
+                            )
+
+                        val season = ep.seasonIndex ?: 0
+                        val indexer = EpisodeIndexer(DubStatus.None, season)
+
+                        episodes[indexer]?.add(ep) ?: kotlin.run {
+                            episodes[indexer] = mutableListOf(ep)
+                        }
+                    }
+                }
+                episodes
+            }
+
+            is MovieLoadResponse -> {
+                singleMap(
+                    buildResultEpisode(
+                        loadResponse.name,
+                        loadResponse.name,
+                        null,
+                        0,
+                        null,
+                        null,
+                        loadResponse.dataUrl,
+                        loadResponse.apiName,
+                        (mainId), // HAS SAME ID
+                        0,
+                        null,
+                        null,
+                        null,
+                        loadResponse.type,
+                        mainId,
+                        null,
+                    )
+                )
+            }
+
+            is LiveStreamLoadResponse -> {
+                singleMap(
+                    buildResultEpisode(
+                        loadResponse.name,
+                        loadResponse.name,
+                        null,
+                        0,
+                        null,
+                        null,
+                        loadResponse.dataUrl,
+                        loadResponse.apiName,
+                        (mainId), // HAS SAME ID
+                        0,
+                        null,
+                        null,
+                        null,
+                        loadResponse.type,
+                        mainId,
+                        null
+                    )
+                )
+            }
+
+            is TorrentLoadResponse -> {
+                singleMap(
+                    buildResultEpisode(
+                        loadResponse.name,
+                        loadResponse.name,
+                        null,
+                        0,
+                        null,
+                        null,
+                        loadResponse.torrent ?: loadResponse.magnet ?: "",
+                        loadResponse.apiName,
+                        (mainId), // HAS SAME ID
+                        0,
+                        null,
+                        null,
+                        null,
+                        loadResponse.type,
+                        mainId,
+                        null
+                    )
+                )
+            }
+
+            else -> {
+                mapOf()
+            }
+        }
+
         fun singleMap(ep: ResultEpisode): Map<EpisodeIndexer, List<ResultEpisode>> =
             mapOf(
                 EpisodeIndexer(DubStatus.None, 0) to listOf(
@@ -2179,194 +2371,7 @@ class ResultViewModel2 : ViewModel() {
             updateFillers(loadResponse)
         }
 
-        val allEpisodes = when (loadResponse) {
-            is AnimeLoadResponse -> {
-                val existingEpisodes = HashSet<Int>()
-                val episodes: MutableMap<EpisodeIndexer, MutableList<ResultEpisode>> =
-                    mutableMapOf()
-                loadResponse.episodes.map { ep ->
-                    val idIndex = ep.key.id
-                    for ((index, i) in ep.value.withIndex()) {
-                        val episode = i.episode ?: (index + 1)
-                        val id =
-                            mainId + episode + idIndex * 1_000_000 + (i.season?.times(10_000)
-                                ?: 0)
-
-                        val totalIndex =
-                            i.season?.let { season ->
-                                loadResponse.getTotalEpisodeIndex(
-                                    episode,
-                                    season
-                                )
-                            }
-
-                        if (!existingEpisodes.contains(id)) {
-                            existingEpisodes.add(id)
-                            val seasonData = loadResponse.seasonNames.getSeason(i.season)
-                            val eps =
-                                buildResultEpisode(
-                                    loadResponse.name,
-                                    filterName(i.name),
-                                    i.posterUrl,
-                                    episode,
-                                    i.season,
-                                    if (seasonData != null) seasonData.displaySeason else i.season,
-                                    i.data,
-                                    loadResponse.apiName,
-                                    id,
-                                    index,
-                                    i.score,
-                                    i.description,
-                                    fillers.contains(episode),
-                                    loadResponse.type,
-                                    mainId,
-                                    totalIndex,
-                                    airDate = i.date,
-                                    runTime = i.runTime,
-                                    seasonData = seasonData,
-                                )
-
-                            val season = eps.seasonIndex ?: 0
-                            val indexer = EpisodeIndexer(ep.key, season)
-                            episodes[indexer]?.add(eps) ?: run {
-                                episodes[indexer] = mutableListOf(eps)
-                            }
-                        }
-                    }
-                }
-                episodes
-            }
-
-            is TvSeriesLoadResponse -> {
-                val episodes: MutableMap<EpisodeIndexer, MutableList<ResultEpisode>> =
-                    mutableMapOf()
-                val existingEpisodes = HashSet<Int>()
-                for ((index, episode) in loadResponse.episodes.sortedBy {
-                    (it.season?.times(10_000) ?: 0) + (it.episode ?: 0)
-                }.withIndex()) {
-                    val episodeIndex = episode.episode ?: (index + 1)
-                    val id =
-                        mainId + (episode.season?.times(100_000) ?: 0) + episodeIndex + 1
-                    if (!existingEpisodes.contains(id)) {
-                        existingEpisodes.add(id)
-                        val seasonData =
-                            loadResponse.seasonNames.getSeason(episode.season)
-
-                        val totalIndex =
-                            episode.season?.let { season ->
-                                loadResponse.getTotalEpisodeIndex(
-                                    episodeIndex,
-                                    season
-                                )
-                            }
-
-                        val ep =
-                            buildResultEpisode(
-                                loadResponse.name,
-                                filterName(episode.name),
-                                episode.posterUrl,
-                                episodeIndex,
-                                episode.season,
-                                if (seasonData != null) seasonData.displaySeason else episode.season,
-                                episode.data,
-                                loadResponse.apiName,
-                                id,
-                                index,
-                                episode.score,
-                                episode.description,
-                                null,
-                                loadResponse.type,
-                                mainId,
-                                totalIndex,
-                                airDate = episode.date,
-                                runTime = episode.runTime,
-                                seasonData = seasonData,
-                            )
-
-                        val season = ep.seasonIndex ?: 0
-                        val indexer = EpisodeIndexer(DubStatus.None, season)
-
-                        episodes[indexer]?.add(ep) ?: kotlin.run {
-                            episodes[indexer] = mutableListOf(ep)
-                        }
-                    }
-                }
-                episodes
-            }
-
-            is MovieLoadResponse -> {
-                singleMap(
-                    buildResultEpisode(
-                        loadResponse.name,
-                        loadResponse.name,
-                        null,
-                        0,
-                        null,
-                        null,
-                        loadResponse.dataUrl,
-                        loadResponse.apiName,
-                        (mainId), // HAS SAME ID
-                        0,
-                        null,
-                        null,
-                        null,
-                        loadResponse.type,
-                        mainId,
-                        null,
-                    )
-                )
-            }
-
-            is LiveStreamLoadResponse -> {
-                singleMap(
-                    buildResultEpisode(
-                        loadResponse.name,
-                        loadResponse.name,
-                        null,
-                        0,
-                        null,
-                        null,
-                        loadResponse.dataUrl,
-                        loadResponse.apiName,
-                        (mainId), // HAS SAME ID
-                        0,
-                        null,
-                        null,
-                        null,
-                        loadResponse.type,
-                        mainId,
-                        null
-                    )
-                )
-            }
-
-            is TorrentLoadResponse -> {
-                singleMap(
-                    buildResultEpisode(
-                        loadResponse.name,
-                        loadResponse.name,
-                        null,
-                        0,
-                        null,
-                        null,
-                        loadResponse.torrent ?: loadResponse.magnet ?: "",
-                        loadResponse.apiName,
-                        (mainId), // HAS SAME ID
-                        0,
-                        null,
-                        null,
-                        null,
-                        loadResponse.type,
-                        mainId,
-                        null
-                    )
-                )
-            }
-
-            else -> {
-                mapOf()
-            }
-        }
+        val allEpisodes = buildEpisodes(loadResponse, mainId, fillers)
 
         val seasonsSelection = mutableSetOf<Int>()
         val dubSelection = mutableSetOf<DubStatus>()

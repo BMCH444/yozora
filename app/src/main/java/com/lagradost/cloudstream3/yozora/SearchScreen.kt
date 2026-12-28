@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.yozora
 
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lagradost.cloudstream3.CloudStreamApp.Companion.removeKey
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.mvvm.Resource
@@ -54,13 +56,6 @@ import com.lagradost.cloudstream3.ui.search.SearchViewModel
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
-
-private enum class Filter(val title: Int, val kind: TitleKind?) {
-    All(R.string.yz_all, null),
-    Movies(R.string.movies, TitleKind.Movie),
-    Series(R.string.yz_series, TitleKind.Series),
-    Anime(R.string.anime, TitleKind.Anime),
-}
 
 @Composable
 fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
@@ -74,18 +69,23 @@ fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
 
     var typed by rememberSaveable { mutableStateOf("") }
     var searched by rememberSaveable { mutableStateOf("") }
-    var filter by rememberSaveable { mutableStateOf(Filter.All) }
+    var filter by rememberSaveable { mutableStateOf<Category?>(null) }
+    val browse = viewModel<BrowseModel>(activity as ComponentActivity)
+    var browsing by rememberSaveable { mutableStateOf<String?>(null) }
 
     val groups by model.currentSearch.watch(emptyList()) { bySource ->
         mergeResults(model.lastQuery.orEmpty(), bySource.orEmpty().values.map { it.list.toList() })
     }
-    val hasSources = remember { context.filterProviderByPreferredMedia(hasHomePageIsRequired = false).isNotEmpty() }
+    val sources = remember { context.filterProviderByPreferredMedia(hasHomePageIsRequired = false) }
+    val hasSources = sources.isNotEmpty()
 
     fun search(text: String) {
         val query = text.trim()
         if (query.isEmpty()) return
         typed = query
+        browsing = null
         searched = query
+        filter = null
         focus.clearFocus()
         model.clearSuggestions()
         model.searchAndCancel(
@@ -101,7 +101,10 @@ fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
         model.updateHistory()
     }
 
-    LaunchedEffect(Unit) { takeQuery()?.let { search(it) } }
+    LaunchedEffect(Unit) {
+        browse.forgetEmpty()
+        takeQuery()?.let { search(it) }
+    }
     BackHandler(searched.isNotEmpty() || typed.isNotEmpty()) { clear() }
 
     Page {
@@ -158,24 +161,26 @@ fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
                             )
                         }
                     }
-                    items(history, key = { it.key }) { item ->
+                    items(history.take(5), key = { it.key }) { item ->
                         TextRow(item.searchText, R.drawable.yz_clock, onRemove = {
                             removeKey(item.key)
                             model.updateHistory()
                         }) { search(item.searchText) }
                     }
-                    if (history.isEmpty()) item {
-                        Notice(
-                            R.drawable.yz_search, stringResource(R.string.yz_search_start),
-                            stringResource(R.string.yz_search_start_text)
-                        )
+                    browseCards(sources) {
+                        focus.clearFocus()
+                        browsing = it.key
                     }
                 }
 
                 else -> {
-                    val shown = groups.filter { filter.kind == null || it.kind == filter.kind }
+                    // Only the kinds that were found, so no button leads to an empty list
+                    val kinds = Category.entries.filter { kind -> groups.any { kind in it.categories } }
+                    val shown = groups.filter { filter == null || filter in it.categories }
                     Spacer(Modifier.height(12.dp))
-                    ChoiceRow(Filter.entries.map { stringResource(it.title) }, filter.ordinal) { filter = Filter.entries[it] }
+                    if (kinds.size > 1) ChoiceRow(
+                        listOf(stringResource(R.string.yz_all)) + kinds.map { stringResource(it.title) }, kinds.indexOf(filter) + 1
+                    ) { filter = kinds.getOrNull(it - 1) }
                     if (loading) LinearProgressIndicator(
                         Modifier.fillMaxWidth().padding(horizontal = ScreenPadding).height(3.dp), trackColor = Color.Transparent
                     )
@@ -209,6 +214,7 @@ fun SearchScreen(model: SearchViewModel, takeQuery: () -> String?) {
                 }
             }
         }
+        browsing?.let { page -> BrowsePageScreen(BrowsePage(page), browse, { browsing = null }) { search(it) } }
     }
 }
 

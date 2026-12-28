@@ -130,7 +130,25 @@ import com.lagradost.cloudstream3.utils.UIHelper.toPx
 import com.lagradost.cloudstream3.utils.downloader.DownloadUtils.getImageBitmapFromUrl
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.txt
+import android.os.SystemClock
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.ComposeView
+import com.lagradost.cloudstream3.ui.result.getId
+import com.lagradost.cloudstream3.utils.DOWNLOAD_HEADER_CACHE
+import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
+import com.lagradost.cloudstream3.yozora.OtherSources
 import com.lagradost.cloudstream3.yozora.SleepTimer
+import com.lagradost.cloudstream3.yozora.SmartDownloads
+import com.lagradost.cloudstream3.yozora.StallWatch
+import com.lagradost.cloudstream3.yozora.UprightActions
+import com.lagradost.cloudstream3.yozora.UprightEpisode
+import com.lagradost.cloudstream3.yozora.UprightInfo
+import com.lagradost.cloudstream3.yozora.UprightPage
+import com.lagradost.cloudstream3.yozora.WatchClock
+import com.lagradost.cloudstream3.yozora.WatchStats
+import com.lagradost.cloudstream3.yozora.YozoraPrefs
+import com.lagradost.cloudstream3.yozora.isOnline
+import com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings
 import com.lagradost.cloudstream3.yozora.isStarted
 import com.lagradost.cloudstream3.yozora.isWatched
 import com.lagradost.cloudstream3.yozora.minutesLeft
@@ -158,6 +176,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         const val CHANNEL_ID = 7340
         const val STOP_ACTION = "stopcs3"
         private const val DEFAULT_AUTO_SKIP_COUNTDOWN_SECONDS = 5
+        private const val WATCHED = NEXT_WATCH_EPISODE_PERCENTAGE / 100f
 
         private val generators = ConcurrentHashMap<String, VideoGenerator<*>>()
         fun newInstance(
@@ -245,8 +264,169 @@ class GeneratorPlayer : FullScreenPlayer() {
         updatePlayerInfo()
     }
 
+    override val hasUpright: Boolean get() = isLayout(PHONE)
+    private val below = mutableStateOf<UprightInfo?>(null)
+
+    /** Fills the page under the video. */
+    private fun updateBelow() {
+        if (!hasUpright) return
+        val state = viewModel.state.generatorState ?: return
+        val page = state.response
+        val (title, details) = titleLines()
+        fun progress(id: Int?) = getViewPos(id)?.takeIf { it.duration > 0 }?.let { it.position.toFloat() / it.duration } ?: 0f
+        below.value = UprightInfo(
+            title = title,
+            details = details,
+            facts = listOfNotNull(
+                page?.year?.toString(), page?.score?.let { "★ ${it.toString(10)}" }, page?.tags?.take(3)?.joinToString(" · ")?.ifBlank { null }
+            ).joinToString(" · "),
+            plot = page?.plot?.html()?.toString()?.trim().orEmpty(),
+            episodes = state.allMeta.orEmpty().map { meta ->
+                when (meta) {
+                    is ResultEpisode -> progress(meta.id).let {
+                        UprightEpisode(meta.name, meta.episode, meta.season, meta.poster, it, meta.isWatched || it >= WATCHED)
+                    }
+
+                    is ExtractorUri -> progress(meta.id).let {
+                        UprightEpisode(meta.name, meta.episode, meta.season, null, it, it >= WATCHED)
+                    }
+
+                    else -> UprightEpisode(null, null, null, null, 0f, false)
+                }
+            },
+            playing = state.index,
+            hasNext = viewModel.hasNextEpisode() == true,
+            similar = page?.recommendations.orEmpty(),
+        )
+    }
+
+    private val stalls = StallWatch()
+    private var slowSwitches = 0
+    private val checkStall = Runnable { leaveSlowLink() }
+
+    private fun watchForStalls() {
+        val holder = playerBinding?.playerHolder ?: return
+        val now = SystemClock.elapsedRealtime()
+        holder.removeCallbacks(checkStall)
+        when (currentPlayerStatus) {
+            CSPlayerLoading.IsBuffering -> {
+                stalls.onWaiting(now)
+                holder.postDelayed(checkStall, stalls.currentLimit + 100)
+            }
+
+            CSPlayerLoading.IsPlaying -> {
+                stalls.onPlaying(now)
+                leaveSlowLink()
+            }
+
+            else -> stalls.onStopped()
+        }
+    }
+
+    /** Goes to another link when this one keeps the user waiting. */
+    private fun leaveSlowLink() {
+        if (!isLayout(PHONE) || !YozoraPrefs.switchSlowLinks.isOn || !stalls.isTooSlow(SystemClock.elapsedRealtime())) return
+        val link = currentSelectedLink ?: return
+        val online = link.first ?: return
+        if (online.type == ExtractorLinkType.TORRENT || online.type == ExtractorLinkType.MAGNET) return
+        if ((currentMeta as? ResultEpisode)?.tvType?.isLiveStream() == true) return
+        // After a few links it is not the link, it is the internet of the phone
+        if (slowSwitches >= 3 || context?.isOnline() != true) return
+
+        val others = viewModel.state.sortLinks(currentQualityProfile)
+            .filter { it.shouldUseLink && it.link != link && it.link !in viewModel.state.erroredLinks }
+        // The same quality or less, because more would only be slower
+        val next = others.firstOrNull { (it.link.first?.quality ?: 0) <= online.quality } ?: others.firstOrNull() ?: return
+        slowSwitches++
+        viewModel.modifyState { addError(link) }
+        showToast(R.string.yz_link_slow)
+        loadLink(next.link, true)
+    }
+
+    private val triedSources = mutableSetOf<String>()
+    private var otherSourceJob: Job? = null
+
+    /** Where to go on after the source changed. */
+    private var goOnAt: Long? = null
+
+    private fun canTryOtherSource() = isLayout(PHONE) && YozoraPrefs.switchSlowLinks.isOn && context?.isOnline() == true &&
+            viewModel.state.generatorState?.response != null && currentMeta is ResultEpisode && triedSources.size < 6
+
+    /** No link of this source works, so look for the same episode in the others. */
+    private fun tryOtherSource() {
+        val ctx = context ?: return
+        val page = viewModel.state.generatorState?.response ?: return
+        val episode = currentMeta as? ResultEpisode ?: return
+        if (otherSourceJob?.isActive == true) return
+        val position = maxOf(lastRecordedPosition, player.getPosition() ?: 0, if (isNextEpisode) 0 else getPos())
+        triedSources += page.apiName
+
+        releasePlayer()
+        showToast(R.string.yz_other_source)
+        otherSourceJob = viewLifecycleOwner.lifecycleScope.launch {
+            val found = OtherSources.sameEpisode(ctx, page, episode, triedSources)
+            if (found == null) {
+                triedSources += page.apiName
+                nothingWorks()
+                return@launch
+            }
+            goOnAt = position
+            // The home screen has to find the title again in its new source
+            if (!YozoraPrefs.incognito.isOn) {
+                val id = found.page.getId()
+                setKey(
+                    DOWNLOAD_HEADER_CACHE, id.toString(), DownloadObjects.DownloadHeaderCached(
+                        found.page.apiName, found.page.url, found.page.type, found.page.name, found.page.posterUrl,
+                        System.currentTimeMillis(), id
+                    )
+                )
+                DataStoreHelper.removeLastWatched(episode.parentId)
+            }
+            viewModel.attachGenerator(found.generator, found.index)
+            viewModel.loadLinks()
+            showToast(getString(R.string.yz_now_from, found.source))
+        }
+    }
+
+    private val watchClock = WatchClock()
+    private var watchedMillis = 0L
+
+    /** The video that was watched to the end, until the player leaves it. */
+    private var finishedId: Int? = null
+    private var lastPercentage = 0L
+
+    private fun countWatching(percentage: Long) {
+        watchedMillis += watchClock.tick(SystemClock.elapsedRealtime(), player.getIsPlaying())
+        if (watchedMillis >= 15_000) saveWatched()
+
+        lastPercentage = percentage
+        val id = viewModel.state.generatorState?.id ?: return
+        if (percentage < NEXT_WATCH_EPISODE_PERCENTAGE || finishedId == id) return
+        finishedId = id
+        WatchStats.addFinished(id)
+        val file = currentMeta as? ExtractorUri ?: return
+        if (viewModel.generator is DownloadFileGenerator) context?.applicationContext?.let { SmartDownloads.onWatched(it, file) }
+    }
+
+    private fun saveWatched() {
+        val seconds = watchedMillis / 1000
+        if (seconds <= 0) return
+        watchedMillis -= seconds * 1000
+        WatchStats.addSeconds(titleLines().first, seconds)
+    }
+
+    /** The video is closed now, so a downloaded one can go. */
+    private fun leftVideo() {
+        saveWatched()
+        val id = finishedId ?: return
+        finishedId = null
+        if (lastPercentage < NEXT_WATCH_EPISODE_PERCENTAGE || viewModel.generator !is DownloadFileGenerator) return
+        CloudStreamApp.context?.let { SmartDownloads.onLeft(it, id) }
+    }
+
     override fun playerStatusChanged() {
         super.playerStatusChanged()
+        watchForStalls()
         if (player.getIsPlaying()) {
             viewModel.forceClearCache = false
         } else if (currentPlayerStatus == CSPlayerLoading.IsPaused) {
@@ -536,6 +716,8 @@ class GeneratorPlayer : FullScreenPlayer() {
         if (!sameEpisode)
             hasRequestedStamps = false
 
+        stalls.onNewLink()
+        updateBelow()
         loadExtractorJob(link.first)
         // load player
         context?.let { ctx ->
@@ -547,7 +729,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                 url,
                 uri,
                 startPosition = if (sameEpisode) null else {
-                    if (isNextEpisode) 0L else getPos()
+                    goOnAt ?: if (isNextEpisode) 0L else getPos()
                 },
                 subtitles,
                 (if (sameEpisode) currentSelectedSubtitles else null) ?: getAutoSelectSubtitle(
@@ -558,6 +740,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
 
         if (!sameEpisode) {
+            goOnAt = null
             player.addTimeStamps(emptyList()) // clear stamps
             resetSkipButton()
             // Resets subtitle delay, as we watch some other content
@@ -1157,6 +1340,21 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
     }
 
+    private fun playEpisode(index: Int) {
+        newEpisode()
+        isNextEpisode = false
+        releasePlayer()
+        viewModel.loadThisEpisode(index)
+    }
+
+    /** What was wrong with the links of one episode says nothing about the next one. */
+    private fun newEpisode() {
+        otherSourceJob?.cancel()
+        goOnAt = null
+        slowSwitches = 0
+        triedSources.clear()
+    }
+
     override fun showEpisodesPanel() {
         val ctx = activity ?: return
         val playing = viewModel.state.generatorState?.index ?: 0
@@ -1177,11 +1375,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                     detail = listOfNotNull(number.takeIf { name != null }, detail).joinToString(" · ").ifEmpty { null }
                 ) {
                     close()
-                    if (index != playing) {
-                        isNextEpisode = false
-                        releasePlayer()
-                        viewModel.loadThisEpisode(index)
-                    }
+                    if (index != playing) playEpisode(index)
                 }
             }
         }
@@ -1765,13 +1959,17 @@ class GeneratorPlayer : FullScreenPlayer() {
                     "isPlaying=${player.getIsPlaying()}", exception
         )
 
-        if (!hasNextMirror()) {
+        if (getNextLink() == null) {
             viewModel.forceClearCache = true
         }
         super.playerError(exception)
     }
 
     private fun noLinksFound() {
+        if (canTryOtherSource()) tryOtherSource() else nothingWorks()
+    }
+
+    private fun nothingWorks() {
         viewModel.forceClearCache = true
         val hiddenLinks =
             viewModel.state.sortLinks(currentQualityProfile).count { !it.shouldUseLink }
@@ -1864,6 +2062,7 @@ class GeneratorPlayer : FullScreenPlayer() {
     override fun nextEpisode() {
         if (viewModel.hasNextEpisode() == true) {
             isNextEpisode = true
+            newEpisode()
             releasePlayer()
             viewModel.loadLinksNext()
         }
@@ -1872,6 +2071,7 @@ class GeneratorPlayer : FullScreenPlayer() {
     override fun prevEpisode() {
         if (viewModel.hasPrevEpisode() == true) {
             isNextEpisode = true
+            newEpisode()
             releasePlayer()
             viewModel.loadLinksPrev()
         }
@@ -1880,13 +2080,14 @@ class GeneratorPlayer : FullScreenPlayer() {
     private fun getNextLink(): DisplayLink? {
         val links = viewModel.state.sortLinks(currentQualityProfile)
         val currentIndex = links.indexOfFirst { it.link == currentSelectedLink }
-        val nextPotentialLink =
-            links.withIndex().firstOrNull { it.index > currentIndex && it.value.shouldUseLink }
-        return nextPotentialLink?.value
+        val usable = links.withIndex().filter { it.index != currentIndex && it.value.shouldUseLink }
+        return (usable.firstOrNull { it.index > currentIndex }
+        // One that was picked by hand can stand below others that were never tried
+            ?: usable.firstOrNull { it.value.link !in viewModel.state.erroredLinks })?.value
     }
 
     override fun hasNextMirror(): Boolean {
-        return getNextLink() != null
+        return getNextLink() != null || canTryOtherSource()
     }
 
     override fun nextMirror() {
@@ -1903,6 +2104,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         ResultFragment.updateUI()
         currentVerifyLink?.cancel()
         super.onDestroy()
+        leftVideo()
     }
 
     var maxEpisodeSet: Int? = null
@@ -1953,6 +2155,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
 
         val percentage = position * 100L / duration
+        countWatching(percentage)
 
         DataStoreHelper.setViewPosAndResume(
             viewModel.state.generatorState?.id,
@@ -1972,7 +2175,7 @@ class GeneratorPlayer : FullScreenPlayer() {
                         val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
                         if (settingsManager.getBoolean(
                                 ctx.getString(R.string.episode_sync_enabled_key), true
-                            )
+                            ) && !YozoraPrefs.incognito.isOn
                         ) {
                             maxEpisodeSet = meta.episode
                             sync.modifyMaxEpisode(meta.totalEpisodeIndex ?: meta.episode)
@@ -1989,7 +2192,7 @@ class GeneratorPlayer : FullScreenPlayer() {
         when {
             isLayout(PHONE) ->
                 playerBinding?.playerSkipEpisode?.isVisible =
-                    !isOpVisible && viewModel.hasNextEpisode() == true
+                    !isOpVisible && !isUpright && viewModel.hasNextEpisode() == true
 
             else -> {
                 val hasNextEpisode = viewModel.hasNextEpisode() == true
@@ -2131,7 +2334,7 @@ class GeneratorPlayer : FullScreenPlayer() {
     }
 
     /** The name of the title on one line, and the episode under it. */
-    private fun setTwoLineTitle() {
+    private fun titleLines(): Pair<String, String> {
         val meta = currentMeta
         val name = when (meta) {
             is ResultEpisode -> meta.name
@@ -2149,7 +2352,12 @@ class GeneratorPlayer : FullScreenPlayer() {
             episode?.let { getString(R.string.yz_episode_number, it) },
             name?.takeIf { it != header }
         ).joinToString(" · ")
-        playerBinding?.playerVideoTitle?.text = header ?: name.orEmpty()
+        return (header ?: name.orEmpty()) to details
+    }
+
+    private fun setTwoLineTitle() {
+        val (title, details) = titleLines()
+        playerBinding?.playerVideoTitle?.text = title
         view?.findViewById<TextView>(R.id.yz_player_subtitle)?.apply {
             text = details
             isVisible = details.isNotEmpty()
@@ -2588,6 +2796,7 @@ class GeneratorPlayer : FullScreenPlayer() {
     @MainThread
     fun releasePlayer() {
         player.release()
+        leftVideo()
         SleepTimer.onEpisodeChanged()
         resetSkipButton()
         lastRecordedPosition = 0L
@@ -2630,6 +2839,16 @@ class GeneratorPlayer : FullScreenPlayer() {
             return
         }
         viewModel.attachGenerator(generator, index)
+        binding.root.findViewById<ComposeView>(R.id.yz_below)?.setContent {
+            CloudStreamThemeAppSettings {
+                UprightPage(
+                    below.value, UprightActions(
+                        quality = ::showQualityPanel, subtitles = ::showSubtitlesPanel, more = ::showMorePanel,
+                        next = { player.handleEvent(CSPlayerEvent.NextEpisode) }, play = ::playEpisode
+                    )
+                )
+            }
+        }
 
         context?.let { ctx ->
             val settingsManager = PreferenceManager.getDefaultSharedPreferences(ctx)
@@ -2720,6 +2939,7 @@ class GeneratorPlayer : FullScreenPlayer() {
             when (loading) {
                 is Resource.Loading -> {
                     releasePlayer()
+                    updateBelow()
                 }
 
                 is Resource.Success -> {

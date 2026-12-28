@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3
 
+import com.lagradost.cloudstream3.yozora.SmartDownloads
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Dialog
@@ -824,6 +825,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
     private val pluginsLock = Mutex()
     private fun onAllPluginsLoaded(success: Boolean = false) {
+        SmartDownloads.fetchWaiting(applicationContext)
         ioSafe {
             pluginsLock.withLock {
                 allProviders.withLock {

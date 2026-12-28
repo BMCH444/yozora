@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.yozora
 
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -42,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.LoadResponse
@@ -117,6 +120,12 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
     var pickingSource by remember { mutableStateOf(false) }
     var openRow by rememberSaveable { mutableStateOf<String?>(null) }
     var held by remember { mutableStateOf<DataStoreHelper.ResumeWatchingResult?>(null) }
+    val browse = viewModel<BrowseModel>(activity as ComponentActivity)
+    var browsing by rememberSaveable { mutableStateOf<String?>(null) }
+    val incognito by YozoraPrefs.incognito.flow.collectAsState()
+    LaunchedEffect(Unit) { browse.forgetEmpty() }
+    val open = { page: BrowsePage -> browsing = page.key }
+    val hasSources = sourceName?.let { APIHolder.getApiFromNameNull(it)?.hasMainPage } == true
 
     // A new user should not have to pick a source by hand after adding the first one
     val firstSource = remember(loaded, sourceName) {
@@ -138,9 +147,15 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
                     if (current is HomeState.Loading || (current is HomeState.Ready && current.rows.isNotEmpty() && previews == null)) {
                         Skeleton(Modifier.fillMaxWidth().height(heroHeight()))
                     } else if (current is HomeState.Ready && !previews.isNullOrEmpty()) {
-                        Hero(previews.orEmpty(), results)
+                        Box {
+                            Hero(previews.orEmpty(), results)
+                            KindChips(Modifier.topInset().padding(top = 62.dp), open)
+                        }
                     } else {
-                        Spacer(Modifier.topInset().height(68.dp))
+                        Column {
+                            Spacer(Modifier.topInset().height(68.dp))
+                            if (hasSources) KindChips(onOpen = open)
+                        }
                     }
                 }
 
@@ -221,6 +236,14 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
                     )
                     YzIcon(R.drawable.yz_down, size = 18.dp, tint = Color.White)
                 }
+            } else Spacer(Modifier)
+            if (incognito) Row(
+                Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                    .clickable { YozoraPrefs.incognito.isOn = false }.padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(stringResource(R.string.yz_incognito), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                YzIcon(R.drawable.yz_close, size = 18.dp, tint = Color.White)
             }
         }
 
@@ -231,6 +254,7 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
                 if (row.hasNext) model.expand(row.name)
             }
         }
+        browsing?.let { BrowsePageScreen(BrowsePage(it), browse, { browsing = null }, { text -> activity.searchFor(text) }) }
     }
 
     if (pickingSource) SourcePicker(sourceName, onClose = { pickingSource = false }) {
@@ -434,10 +458,17 @@ fun PosterGridPage(title: String, items: List<SearchResponse>, onBack: () -> Uni
 @Composable
 private fun SourcePicker(current: String?, onClose: () -> Unit, onPick: (String) -> Unit) {
     val context = LocalContext.current
-    val sources = remember { context.filterProviderByPreferredMedia().sortedBy { it.name.lowercase() } }
+    // The ones that do not answer are still there, only at the end
+    val sources = remember {
+        context.filterProviderByPreferredMedia().sortedWith(
+            compareBy({ SourceHealth.of(it.name) == Health.Down }, { it.name.lowercase() })
+        )
+    }
     Sheet(stringResource(R.string.yz_choose_source), onClose) {
         sources.forEach { source ->
-            SheetRow(source.name, detail = getNameNextToFlagEmoji(source.lang), selected = source.name == current) {
+            SheetRow(source.name, detail = listOfNotNull(
+                getNameNextToFlagEmoji(source.lang), stringResource(R.string.yz_health_down).takeIf { SourceHealth.of(source.name) == Health.Down }
+            ).joinToString(" · "), selected = source.name == current) {
                 onPick(source.name)
             }
         }

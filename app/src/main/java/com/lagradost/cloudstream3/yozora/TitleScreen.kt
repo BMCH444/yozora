@@ -85,7 +85,6 @@ import com.lagradost.cloudstream3.ui.result.callback
 import com.lagradost.cloudstream3.ui.result.getDisplayPosition
 import com.lagradost.cloudstream3.ui.result.getOptions
 import com.lagradost.cloudstream3.ui.result.getTitle
-import com.lagradost.cloudstream3.ui.search.SearchFragment
 import com.lagradost.cloudstream3.utils.AppContextUtils.isCastApiAvailable
 import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.utils.AppContextUtils.openBrowser
@@ -290,7 +289,7 @@ fun TitleScreen(
                 Choice(
                     stringResource(R.string.yz_find_elsewhere), false,
                     Modifier.align(Alignment.BottomCenter).bottomInset().padding(bottom = 40.dp)
-                ) { activity.navigate(R.id.navigation_search, SearchFragment.newInstance(name)) }
+                ) { activity.searchFor(name) }
             }
 
             else -> Column {
@@ -385,7 +384,7 @@ fun TitleScreen(
             }
             SheetRow(stringResource(R.string.yz_find_elsewhere), icon = R.drawable.yz_search) {
                 sheet = null
-                activity.navigate(R.id.navigation_search, SearchFragment.newInstance(data.title))
+                activity.searchFor(data.title)
             }
         }
 

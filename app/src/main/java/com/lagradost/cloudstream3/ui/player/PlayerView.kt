@@ -672,11 +672,13 @@ class PlayerView @JvmOverloads constructor(
     fun playerError(exception: Throwable) {
         fun showErrorToast(message: String) {
             if (callbacks?.hasNextMirror() == true) {
-                showToast(message, Toast.LENGTH_SHORT)
+                // The details are in the log, on a phone they only cover the video
+                if (isLayout(PHONE)) showToast(R.string.yz_link_dead, Toast.LENGTH_SHORT)
+                else showToast(message, Toast.LENGTH_SHORT)
                 callbacks?.nextMirror()
             } else {
                 showToast(
-                    context.getString(R.string.no_links_found_toast) + "\n" + message,
+                    context.getString(R.string.no_links_found_toast) + if (isLayout(PHONE)) "" else "\n" + message,
                     Toast.LENGTH_LONG
                 )
                 (context as? FragmentActivity)?.popCurrentPage()

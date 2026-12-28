@@ -67,6 +67,15 @@ import com.lagradost.cloudstream3.utils.UIHelper.popCurrentPage
 import com.lagradost.cloudstream3.utils.UIHelper.toPx
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.txt
+import com.lagradost.cloudstream3.CommonActivity
+import com.lagradost.cloudstream3.utils.UIHelper
+import com.lagradost.cloudstream3.utils.UIHelper.getStatusBarHeight
+import com.lagradost.cloudstream3.yozora.PhoneTurned
+import com.lagradost.cloudstream3.yozora.YozoraPrefs
+import com.lagradost.cloudstream3.yozora.uprightVideoHeight
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.updateLayoutParams
+import android.provider.Settings
 import com.lagradost.cloudstream3.yozora.SleepTimer
 import com.lagradost.cloudstream3.yozora.choices
 import com.lagradost.cloudstream3.yozora.row
@@ -240,6 +249,9 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
         playerBinding?.playerHolder?.removeCallbacks(sleep)
         SleepTimer.clear()
         playerHostView?.releaseOverlayLayoutListener()
+        phoneTurned?.disable()
+        phoneTurned = null
+        if (hasUpright) UIHelper.keepSystemBars = false
         playerBinding = null
         super.onDestroyView()
     }
@@ -260,7 +272,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
     }
 
     /** What is only needed now and then: speed, picture size, audio and the sleep timer. */
-    private fun showMorePanel() {
+    protected fun showMorePanel() {
         onPlayerInteraction()
         val act = activity ?: return
         selectSourceDialog = act.showPlayerPanel(getString(R.string.yz_more), onClosed = {
@@ -336,7 +348,100 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
         return false
     }
 
+    /** Whether the page under the video is offered at all. */
+    protected open val hasUpright = false
+
+    /** The video is at the top, with a page under it. */
+    protected var isUpright = false
+        private set
+
+    /** A video that is taller than wide fills the screen without turning the phone. */
+    private var fillsUpright = false
+    private var wantedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER
+    private var videoSize = 0 to 0
+    private var phoneTurned: PhoneTurned? = null
+
+    private fun setupUpright(firstTime: Boolean) {
+        if (!hasUpright) return
+        if (firstTime && YozoraPrefs.startFullscreen.isOn)
+            wantedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        // After the button was used the phone may be turned by hand again
+        phoneTurned = context?.let { ctx ->
+            PhoneTurned(ctx) { sideways ->
+                val waitingFor = when (wantedOrientation) {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE -> true
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT -> false
+                    else -> return@PhoneTurned
+                }
+                if (sideways == waitingFor && !isLocked && Settings.System.getInt(
+                        ctx.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0
+                    ) == 1
+                ) {
+                    wantedOrientation = ActivityInfo.SCREEN_ORIENTATION_USER
+                    updateOrientation()
+                }
+            }
+        }
+    }
+
+    /** Puts the video where it belongs for the way the phone is held. */
+    private fun applyShape() {
+        if (!hasUpright) return
+        val root = view ?: return
+        val video = root.findViewById<View>(R.id.player_view) ?: return
+        val below = root.findViewById<View>(R.id.yz_below) ?: return
+        val screen = root.resources.displayMetrics
+        val inWindow = CommonActivity.isInPIPMode ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity?.isInPictureInPictureMode == true)
+        isUpright = !inWindow && !fillsUpright &&
+                root.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+
+        UIHelper.keepSystemBars = isUpright
+        playerHostView?.isFullScreen = !isUpright
+        if (!inWindow) activity?.hideSystemUI()
+
+        root.setPadding(0, if (isUpright) root.context.getStatusBarHeight() else 0, 0, 0)
+        below.isVisible = isUpright
+        video.updateLayoutParams<ConstraintLayout.LayoutParams> {
+            height = if (!isUpright) ConstraintLayout.LayoutParams.MATCH_PARENT else
+                uprightVideoHeight(screen.widthPixels, screen.heightPixels, videoSize.first, videoSize.second)
+            bottomToBottom =
+                if (isUpright) ConstraintLayout.LayoutParams.UNSET else ConstraintLayout.LayoutParams.PARENT_ID
+        }
+
+        // Under the video there is room for these, on it there is not
+        listOf(R.id.yz_player_subs, R.id.yz_player_more).forEach { root.findViewById<View>(it)?.isVisible = !isUpright }
+        if (isUpright) playerBinding?.playerSkipEpisode?.isVisible = false
+        root.findViewById<MaterialButton>(R.id.yz_player_rotate)?.apply {
+            setIconResource(if (isUpright) R.drawable.yz_fullscreen else R.drawable.yz_rotate)
+            contentDescription = getString(if (isUpright) R.string.yz_fullscreen else R.string.yz_rotate)
+        }
+        updateUIVisibility()
+        playerHostView?.requestUpdateBrightnessOverlayOnNextLayout()
+    }
+
+    private fun setFullscreen(on: Boolean) {
+        val tall = videoSize.second > videoSize.first
+        fillsUpright = on && tall
+        if (!tall) wantedOrientation =
+            if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+        updateOrientation()
+        applyShape()
+    }
+
+    /** Going back from the full screen leads to the upright page, unless the user never wants to see it. */
+    private fun leave() {
+        if (hasUpright && !isUpright && !isLocked && !YozoraPrefs.startFullscreen.isOn) setFullscreen(false)
+        else activity?.popCurrentPage("FullScreenPlayer")
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode)
+        if (isInPictureInPictureMode) applyShape()
+    }
+
     override fun exitedPipMode() {
+        applyShape()
         animateLayoutChanges()
     }
 
@@ -353,7 +458,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
                 // The lib uses Invisible instead of Gone for no reason
                 binding.previewFrameLayout.height - binding.bottomPlayerBar.height -
                         // Stay above the title, which has its own line on a phone
-                        if (isLayout(PHONE)) binding.playerVideoTitleHolder.height else 0
+                        if (isLayout(PHONE) && !isUpright) binding.playerVideoTitleHolder.height else 0
             ) else -sStyle.elevation.toPx
 
             sView.animateY(move.toFloat())
@@ -499,6 +604,10 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
     private fun updateOrientation(ignoreDynamicOrientation: Boolean = false) {
         activity?.apply {
+            if (hasUpright) {
+                if (isLocked) lockOrientation(this) else requestedOrientation = wantedOrientation
+                return
+            }
             if (lockRotation) {
                 if (isLocked) {
                     lockOrientation(this)
@@ -545,16 +654,17 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             } else if (isShowing && isLayout(TV or EMULATOR)) {
                 // netflix capture back and hide ~monke
                 onClickChange()
-            } else {
-                activity?.popCurrentPage("FullScreenPlayer")
-            }
+            } else leave()
         }
         playerHostView?.requestUpdateBrightnessOverlayOnNextLayout()
+        phoneTurned?.enable()
+        applyShape()
         super.onResume()
     }
 
     override fun onStop() {
         activity?.detachBackPressedCallback("FullScreenPlayer")
+        phoneTurned?.disable()
         super.onStop()
     }
 
@@ -1120,16 +1230,16 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             playerPausePlayHolderHolder.isGone =
                 isGone || currentPlayerStatus == CSPlayerLoading.IsBuffering
             playerTopHolder.isGone = isGone
-            val showPlayerEpisodes = !isGone && isThereEpisodes()
+            val showPlayerEpisodes = !isGone && !isUpright && isThereEpisodes()
             playerEpisodesButtonRoot.isVisible = showPlayerEpisodes
             playerEpisodesButton.isVisible = showPlayerEpisodes
-            playerVideoTitleHolder.isGone = togglePlayerTitleGone || playerVideoTitle.text.isBlank()
+            playerVideoTitleHolder.isGone = togglePlayerTitleGone || isUpright || playerVideoTitle.text.isBlank()
             playerVideoTitleRez.isGone = isGone || playerVideoTitleRez.text.isBlank()
             playerEpisodeFiller.isGone = isGone
             playerCenterMenu.isGone = isGone
-            playerLock.isGone = !isShowing
+            playerLock.isGone = !isShowing || isUpright
             playerGoBackHolder.isGone = isGone
-            playerSourcesBtt.isGone = isGone
+            playerSourcesBtt.isGone = isGone || isUpright
             shadowOverlay.isGone = isGone
             playerSkipEpisode.isClickable = !isGone
         }
@@ -1220,6 +1330,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        applyShape()
 
         // If we rotate the device we need to recalculate the zoom
         val gh = playerHostView?.gestureHelper ?: return
@@ -1466,6 +1577,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
         // This player is always full-screen; tell PlayerView so volume-key handling is active.
         playerHostView?.isFullScreen = true
+        setupUpright(savedInstanceState == null)
 
         // Wire up the snap-hint outline view and schedule brightness overlay bounds update
         playerHostView?.videoOutline = playerBinding?.videoOutline
@@ -1643,7 +1755,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
             playerGoBack.setOnClickListener {
                 onPlayerInteraction()
-                activity?.popCurrentPage("FullScreenPlayer")
+                leave()
             }
 
             playerSourcesBtt.setOnClickListener {
@@ -1706,6 +1818,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
     }
 
     private fun toggleRotate() {
+        if (hasUpright) return setFullscreen(isUpright)
         activity?.let {
             toggleOrientationWithSensor(it)
             rotatedManually = true
@@ -1734,7 +1847,10 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
         // Skip zero-size events emitted when the player transitions to STATE_IDLE,
         // acting on them would reset auto-detected orientation to landscape.
         if (width <= 0 || height <= 0) return
-        updateOrientation()
+        if (hasUpright) {
+            videoSize = width to height
+            applyShape()
+        } else updateOrientation()
     }
 
     private fun toggleEpisodesOverlay(show: Boolean) {
