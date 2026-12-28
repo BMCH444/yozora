@@ -98,6 +98,19 @@ internal fun darkScheme() = CloudStreamColorScheme(
 )
 
 
+internal fun yozoraScheme() = CloudStreamColorScheme(
+    background = CloudStreamPalette.YozoraBlackBg,
+    surfaceVariant = CloudStreamPalette.YozoraPrimaryGrayBg,
+    surface = CloudStreamPalette.YozoraIconGrayBg,
+    surfaceContainer = CloudStreamPalette.YozoraBoxItemBg,
+    onBackground = CloudStreamPalette.YozoraText,
+    onSurfaceVariant = CloudStreamPalette.YozoraGrayText,
+    icon = CloudStreamPalette.YozoraIcon,
+    primary = CloudStreamPrimaryColor.YOZORA.color,
+    ongoing = CloudStreamPalette.Ongoing,
+    isLight = false,
+)
+
 internal fun amoledScheme() = darkScheme().copy(
     background = CloudStreamPalette.AmoledBlack,
     surface = CloudStreamPalette.AmoledBlack,

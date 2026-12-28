@@ -100,10 +100,21 @@ android {
         }
     }
 
+    // Set only by the release workflow. Every release has to use the same key, or phones refuse the update.
+    val releaseStoreFile = System.getenv("RELEASE_STORE_FILE")
+    if (releaseStoreFile != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseStoreFile)
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+        }
+    }
+
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.lagradost.cloudstream3"
+        applicationId = "app.yozora.player"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = libs.versions.versionCode.get().toInt()
@@ -166,6 +177,7 @@ android {
     productFlavors {
         create("stable") {
             dimension = "state"
+            signingConfig = signingConfigs.findByName("release")
         }
         create("prerelease") {
             dimension = "state"

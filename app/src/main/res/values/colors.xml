@@ -96,7 +96,17 @@
     <color name="SilentBlueGrayTextColor">#7B83B0</color>
     <color name="SilentBlueIconColor">#7B83B0</color>
 
+    <!--Yozora Theme-->
+    <color name="YozoraPrimaryGrayBackground">#1C2347</color>
+    <color name="YozoraBitDarkerGrayBackground">#0B0F24</color>
+    <color name="YozoraGrayBackground">#12183A</color>
+    <color name="YozoraItemBackground">#151B3D</color>
+    <color name="YozoraTextColor">#EEF0FF</color>
+    <color name="YozoraGrayTextColor">#9AA3CC</color>
+    <color name="YozoraIconColor">#9AA3CC</color>
+
     <!--Other Colors -->
+    <color name="colorPrimaryYozora">#4C6FFF</color>
     <color name="colorPrimaryBlue">#5664B7</color>
     <color name="colorPrimaryRed">#D50000</color>
     <color name="colorPrimaryPurple">#6200EA</color> <!-- Burple-->

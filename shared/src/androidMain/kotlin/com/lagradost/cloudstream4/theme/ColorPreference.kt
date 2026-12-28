@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager
 
 fun perfToMode(perf: String?) =
     when (perf) {
+        "Yozora" -> CloudStreamThemeMode.Yozora
         "System" -> CloudStreamThemeMode.FollowSystem
         "Black" -> CloudStreamThemeMode.Dark
         "Light" -> CloudStreamThemeMode.Light
@@ -26,6 +27,7 @@ fun perfToMode(perf: String?) =
     }
 
 fun perfToColor(perf : String?) = when (perf) {
+    "Yozora" -> CloudStreamPrimaryColor.YOZORA
     "Normal" -> CloudStreamPrimaryColor.NORMAL
     "Blue" -> CloudStreamPrimaryColor.BLUE
     "Purple" -> CloudStreamPrimaryColor.PURPLE
@@ -63,10 +65,10 @@ fun perfToColor(perf : String?) = when (perf) {
 
 fun Context.loadThemeMode(): CloudStreamThemeMode {
     val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-    return perfToMode(prefs.getString("theme_key", "AmoledLight"))
+    return perfToMode(prefs.getString("theme_key", "Yozora"))
 }
 
 fun Context.loadPrimaryColor(): CloudStreamPrimaryColor {
     val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-    return perfToColor(prefs.getString("primary_color_key", "Normal"))
+    return perfToColor(prefs.getString("primary_color_key", "Yozora"))
 }

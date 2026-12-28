@@ -3,6 +3,7 @@ package com.lagradost.cloudstream4.theme
 import androidx.compose.ui.graphics.Color
 
 enum class CloudStreamPrimaryColor(val color: Color) {
+    YOZORA(Color(0xFF4C6FFF)),
     NORMAL(Color(0xFF3D50FA)),
     BLUE(Color(0xFF5664B7)),
     PURPLE(Color(0xFF6200EA)),
@@ -41,6 +42,15 @@ internal object CloudStreamPalette {
     val DarkText = Color(0xFFE9EAEE)
     val DarkGrayText = Color(0xFF9BA0A4)
     val DarkIcon = Color(0xFF9BA0A6)
+
+    // Yozora
+    val YozoraPrimaryGrayBg = Color(0xFF1C2347)
+    val YozoraBlackBg = Color(0xFF0B0F24)
+    val YozoraIconGrayBg = Color(0xFF12183A)
+    val YozoraBoxItemBg = Color(0xFF151B3D)
+    val YozoraText = Color(0xFFEEF0FF)
+    val YozoraGrayText = Color(0xFF9AA3CC)
+    val YozoraIcon = Color(0xFF9AA3CC)
 
     // Amoled
     val AmoledBlack = Color(0xFF000000)

@@ -14,6 +14,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 enum class CloudStreamThemeMode {
+    /** "Yozora" night blue, the default */
+    Yozora,
+
     /** "Black" standard dark, #111111 backgrounds */
     Dark,
 
@@ -53,6 +56,7 @@ fun modeToTheme(mode : CloudStreamThemeMode, primaryColor: CloudStreamPrimaryCol
     val systemDark = isSystemInDarkTheme()
     val color = remember(mode, primaryColor, systemDark, dynamicTheme, dynamicPrimary, dynamicSecondary) {
         val base = when (mode) {
+            CloudStreamThemeMode.Yozora -> yozoraScheme()
             CloudStreamThemeMode.Dark -> darkScheme()
             CloudStreamThemeMode.Amoled -> amoledScheme()
             CloudStreamThemeMode.AmoledLight -> amoledLightScheme()

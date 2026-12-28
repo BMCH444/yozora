@@ -63,10 +63,10 @@ class SecurityPreferences(preferences: PreferenceStore) {
 
 class UIPreferences(preferences: PreferenceStore) {
     val primaryColor = preferences.getString(
-        "primary_color_key", "Normal"
+        "primary_color_key", "Yozora"
     )
     val theme = preferences.getString(
-        "app_theme_key", "AmoledLight"
+        "app_theme_key", "Yozora"
     )
     val layout = preferences.getInt(
         "app_layout_key", -1

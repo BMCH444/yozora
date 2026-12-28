@@ -198,6 +198,19 @@
     </style>
 
 
+    <style name="YozoraMode">
+        <item name="primaryGrayBackground">@color/YozoraPrimaryGrayBackground</item>
+        <item name="primaryBlackBackground">@color/YozoraBitDarkerGrayBackground</item>
+        <item name="iconGrayBackground">@color/YozoraGrayBackground</item>
+        <item name="boxItemBackground">@color/YozoraItemBackground</item>
+        <item name="textColor">@color/YozoraTextColor</item>
+        <item name="grayTextColor">@color/YozoraGrayTextColor</item>
+        <item name="iconColor">@color/YozoraIconColor</item>
+        <item name="white">@color/white</item>
+        <item name="black">@color/black</item>
+        <item name="colorOnPrimary">@color/whiteText</item>
+    </style>
+
     <style name="SilentBlueMode">
         <item name="primaryGrayBackground">@color/SilentBluePrimaryGrayBackground</item>
         <item name="primaryBlackBackground">@color/SilentBlueBitDarkerGrayBackground</item>
@@ -234,6 +247,16 @@
         <item name="white">@color/material_dynamic_neutral90</item>
         <item name="black">@color/material_dynamic_neutral10</item>
         <item name="colorOnPrimary">@color/material_on_primary_emphasis_medium</item>
+    </style>
+
+    <style name="OverlayPrimaryColorYozora">
+        <item name="colorPrimary">@color/colorPrimaryYozora</item>
+        <item name="android:colorPrimary">@color/colorPrimaryYozora</item>
+        <item name="colorPrimaryDark">#2F49C8</item>
+        <item name="colorAccent">@color/colorPrimaryYozora</item>
+        <item name="colorOnPrimary">@color/whiteText</item>
+        <!-- Needed for leanback fuckery -->
+        <item name="android:colorAccent">@color/colorPrimaryYozora</item>
     </style>
 
     <style name="OverlayPrimaryColorNormal">

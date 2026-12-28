@@ -136,6 +136,10 @@ data class DigestPair(
     }
 }
 
+/** Whether a release tag such as "v0.1.0" is the version that is already installed */
+fun isInstalledVersion(tagName: String, versionName: String): Boolean =
+    tagName.removePrefix("v") == versionName
+
 /**
  * Cross-platform downloader for updates served by GitHub.
  *
@@ -290,8 +294,8 @@ class GithubViewModel(
             contentType = remoteContentType
         )
 
-        // If on stable, only check that the display name matches
-        if (!prerelease && release.displayName == versionName) {
+        // If on stable, only check that the tag matches
+        if (!prerelease && isInstalledVersion(tagName = release.tagName, versionName = versionName)) {
             updateState {
                 copy(dialog = baseDialog.copy(state = GithubUpdateDialogState.NoUpdateFound))
             }
