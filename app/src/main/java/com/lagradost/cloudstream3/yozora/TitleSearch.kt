@@ -21,6 +21,7 @@ import com.lagradost.cloudstream3.ui.search.SearchHistoryItem
 import com.lagradost.cloudstream3.ui.search.SearchSuggestionApi
 import com.lagradost.cloudstream3.utils.AppContextUtils.filterProviderByPreferredMedia
 import com.lagradost.cloudstream3.utils.DataStoreHelper.currentAccount
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,6 +56,9 @@ object SearchHistory {
     }
 }
 
+/** Something to search for. The picture and the kind are only there for known titles. */
+data class Suggestion(val name: String, val poster: String? = null, val kind: TitleKind? = null, val year: Int? = null)
+
 /** One search in all the sources, under every name the title has. It stays while other tabs are open. */
 class TitleSearch : ViewModel() {
     var typed by mutableStateOf("")
@@ -65,7 +69,9 @@ class TitleSearch : ViewModel() {
         private set
     var groups by mutableStateOf<List<TitleGroup>>(emptyList())
         private set
-    var suggestions by mutableStateOf<List<String>>(emptyList())
+    var page by mutableStateOf(SearchPage.Empty)
+        private set
+    var suggestions by mutableStateOf<List<Suggestion>>(emptyList())
         private set
     val history = mutableStateListOf<SearchHistoryItem>()
 
@@ -97,8 +103,20 @@ class TitleSearch : ViewModel() {
         }
         suggesting = viewModelScope.launch {
             delay(300)
-            suggestions = withContext(Dispatchers.IO) { SearchSuggestionApi.getSuggestions(text.trim()) }
+            suggestions = suggest(text.trim())
         }
+    }
+
+    /** Real titles with their picture. Without an answer the plain words have to do. */
+    private suspend fun suggest(text: String): List<Suggestion> = withContext(Dispatchers.IO) {
+        val known = try {
+            OneName.suggest(text)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            emptyList()
+        }
+        known.ifEmpty { SearchSuggestionApi.getSuggestions(text).take(6).map { Suggestion(it) } }
     }
 
     fun clear() {
@@ -108,6 +126,7 @@ class TitleSearch : ViewModel() {
         typed = ""
         searched = ""
         groups = emptyList()
+        page = SearchPage.Empty
         suggestions = emptyList()
         loading = false
         reloadHistory()
@@ -123,6 +142,7 @@ class TitleSearch : ViewModel() {
         typed = query
         searched = query
         groups = emptyList()
+        page = SearchPage.Empty
         loading = true
         SearchHistory.add(query)
         val sources = context.filterProviderByPreferredMedia(hasHomePageIsRequired = false)
@@ -149,7 +169,11 @@ class TitleSearch : ViewModel() {
             val now = work
             merging?.cancel()
             merging = viewModelScope.launch {
-                groups = withContext(Dispatchers.Default) { mergeResults(query, lists, now) }
+                val (all, sorted) = withContext(Dispatchers.Default) {
+                    mergeResults(query, lists, now).let { it to organise(query, it, now) }
+                }
+                groups = all
+                page = sorted
             }
         }
 

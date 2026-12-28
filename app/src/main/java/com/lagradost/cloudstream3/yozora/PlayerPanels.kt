@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.utils.UIHelper
 import com.lagradost.cloudstream4.compose.CloudStreamThemeAppSettings
+import kotlinx.coroutines.delay
 
 private val Night = Color(0xF20B0F24)
 private val OnNight = Color(0xFFEEF0FF)
@@ -132,6 +134,34 @@ private fun Panel(title: String, startAt: Int, close: () -> Unit, content: LazyL
                 }
                 LazyColumn(
                     state = rememberLazyListState(startAt), contentPadding = PaddingValues(bottom = 20.dp), content = content
+                )
+            }
+        }
+    }
+}
+
+/** A short message over the video, with what can be done about it. */
+class PlayerNotice(val text: String, val actions: List<Pair<String, () -> Unit>> = emptyList())
+
+@Composable
+fun PlayerNoticeBar(notice: PlayerNotice?, onGone: (PlayerNotice) -> Unit) = PlayerTheme {
+    if (notice != null) {
+        LaunchedEffect(notice) {
+            delay(if (notice.actions.isEmpty()) 4000 else 8000)
+            onGone(notice)
+        }
+        Row(
+            Modifier.clip(RoundedCornerShape(16.dp)).background(Night).padding(start = 16.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(notice.text, Modifier.weight(1f, false).padding(end = 10.dp, top = 13.dp, bottom = 13.dp), fontSize = 14.sp, maxLines = 2)
+            notice.actions.forEach { (name, action) ->
+                Text(
+                    name, Modifier.clip(RoundedCornerShape(12.dp)).clickable {
+                        onGone(notice)
+                        action()
+                    }.padding(horizontal = 10.dp, vertical = 13.dp),
+                    fontSize = 14.sp, fontWeight = FontWeight.Bold, color = accentText, maxLines = 1
                 )
             }
         }

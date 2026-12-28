@@ -12,13 +12,13 @@ A video app for Android, based on [CloudStream](https://github.com/recloudstream
 
 ## Download
 
-Yozora 0.4.0 · [all versions](https://github.com/BMCH444/yozora/releases)
+Yozora 0.5.0 · [all versions](https://github.com/BMCH444/yozora/releases)
 
 | Phone | File |
 | --- | --- |
-| Most phones | [arm64, 43 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.4.0-arm64.apk) |
-| Old phones | [armeabi-v7a, 42 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.4.0-arm-old.apk) |
-| Not sure, or the others do not install | [universal, 67 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.4.0-universal.apk) |
+| Most phones | [arm64, 43 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.5.0-arm64.apk) |
+| Old phones | [armeabi-v7a, 42 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.5.0-arm-old.apk) |
+| Not sure, or the others do not install | [universal, 67 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.5.0-universal.apk) |
 
 ## Features
 
@@ -26,6 +26,7 @@ Everything CloudStream does, with Yozora's own look:
 
 * Extensions, bookmarks, downloads, subtitles and Chromecast.
 * Films, series, anime and more in one place, genres, and one search over all sources, in any language.
+* Subtitles in your language found by themselves when a video has none, without an account.
 * One name for a title, whatever each source calls it.
 * A library with your lists, your own collections, history and downloads.
 * Watch upright with the episodes under the video. Dead and slow links are changed by themselves.
@@ -50,6 +51,10 @@ Yozora is built on the work of
 with CloudStream, so please report Yozora's issues here and not to them.
 
 Yozora has no affiliation with the content providers available through extensions, and hosts no content.
+
+The idea of finding Arabic subtitles automatically comes from autosub-ar by
+[YasiiNeee](https://github.com/YasiiNeee). Subtitles come from OpenSubtitles and, with your own free key, from SubDL
+and SubSource.
 
 Genres use the TMDB API but Yozora is not endorsed or certified by [TMDB](https://www.themoviedb.org).
 

@@ -52,7 +52,6 @@ import com.lagradost.cloudstream3.BuildConfig
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.ui.settings.SettingsAccountScreen
-import com.lagradost.cloudstream3.ui.subtitles.SubtitlesFragment
 import com.lagradost.cloudstream3.utils.BackupUtils
 import com.lagradost.cloudstream3.utils.BackupUtils.restorePrompt
 import com.lagradost.cloudstream3.utils.BiometricAuthenticator.authCallback
@@ -67,7 +66,7 @@ import com.lagradost.cloudstream4.theme.perfToColor
 import com.mihon.common.preference.PreferenceData
 import com.mihon.presentation.settings.collectAsState
 
-private enum class MeSheet { Player, Look, Privacy, Stats }
+private enum class MeSheet { Player, Subtitles, Look, Privacy, Stats }
 
 @Composable
 fun MeScreen() {
@@ -116,9 +115,7 @@ fun MeScreen() {
                 activity.navigate(R.id.navigation_settings_extensions)
             }
             MeRow(R.drawable.yz_play, R.string.yz_player, R.string.yz_player_text) { sheet = MeSheet.Player }
-            MeRow(R.drawable.yz_subs, R.string.yz_subtitles, R.string.yz_subtitles_text) {
-                SubtitlesFragment.push(activity, false)
-            }
+            MeRow(R.drawable.yz_subs, R.string.yz_subtitles, R.string.yz_subtitles_text) { sheet = MeSheet.Subtitles }
             MeRow(R.drawable.yz_palette, R.string.yz_look, R.string.yz_look_text) { sheet = MeSheet.Look }
             MeRow(R.drawable.yz_cloud, R.string.yz_accounts, R.string.yz_accounts_text) {
                 activity.navigate(R.id.navigation_settings_account)
@@ -149,6 +146,8 @@ fun MeScreen() {
             SwitchRow(YozoraPrefs.startFullscreen, R.string.yz_start_fullscreen, R.string.yz_start_fullscreen_text)
             SwitchRow(YozoraPrefs.switchSlowLinks, R.string.yz_switch_links, R.string.yz_switch_links_text)
         }
+
+        MeSheet.Subtitles -> SubtitlesSheet { sheet = null }
 
         MeSheet.Stats -> StatsSheet { sheet = null }
 

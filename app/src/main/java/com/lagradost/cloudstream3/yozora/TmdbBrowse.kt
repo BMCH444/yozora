@@ -48,6 +48,9 @@ data class TmdbItem(
     }
 }
 
+@Serializable
+data class TmdbIds(@JsonProperty("imdb_id") @SerialName("imdb_id") val imdb: String? = null)
+
 /** All the names of a film or a series. */
 @Serializable
 data class TmdbNames(
@@ -110,6 +113,14 @@ object TmdbBrowse {
             params = mapOf("api_key" to TMDB_API_KEY, "query" to text, "include_adult" to "false", "language" to "en-US"),
             cacheTime = 60 * 24, timeout = 15
         ).parsed<TmdbPage>().results.orEmpty().filter { it.mediaType == "movie" || it.mediaType == "tv" }
+    }
+
+    /** The number of a title in IMDb, where subtitles are filed under. */
+    suspend fun imdb(id: Int, isMovie: Boolean): String? = withContext(Dispatchers.IO) {
+        app.get(
+            "$address/${if (isMovie) "movie" else "tv"}/$id/external_ids",
+            params = mapOf("api_key" to TMDB_API_KEY), cacheTime = 60 * 24, timeout = 15
+        ).parsed<TmdbIds>().imdb?.takeIf { it.startsWith("tt") }
     }
 
     suspend fun names(id: Int, isMovie: Boolean): TmdbNames = withContext(Dispatchers.IO) {

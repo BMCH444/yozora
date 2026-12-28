@@ -136,6 +136,17 @@ import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.result.getId
 import com.lagradost.cloudstream3.utils.DOWNLOAD_HEADER_CACHE
 import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
+import androidx.constraintlayout.widget.ConstraintLayout
+import android.net.Uri
+import com.lagradost.cloudstream3.yozora.FoundSub
+import com.lagradost.cloudstream3.yozora.LAST_SEASON
+import com.lagradost.cloudstream3.yozora.PlayerNotice
+import com.lagradost.cloudstream3.yozora.PlayerNoticeBar
+import com.lagradost.cloudstream3.yozora.SubFinder
+import com.lagradost.cloudstream3.yozora.SubsWanted
+import com.lagradost.cloudstream3.yozora.cleanTitle
+import com.lagradost.cloudstream3.yozora.hasOneName
+import kotlinx.coroutines.withTimeoutOrNull
 import com.lagradost.cloudstream3.yozora.MyLibrary
 import com.lagradost.cloudstream3.yozora.OneName
 import com.lagradost.cloudstream3.yozora.OtherSources
@@ -230,6 +241,8 @@ class GeneratorPlayer : FullScreenPlayer() {
             }
 
     private fun setSubtitles(subtitle: SubtitleData?, userInitiated: Boolean): Boolean {
+        // Whoever picks one does not want to have it replaced
+        if (userInitiated) findSubsJob?.cancel()
         // If subtitle is changed and user initiated -> Save the language
         if (subtitle != currentSelectedSubtitles && userInitiated) {
             val subtitleLanguageTagIETF = if (subtitle == null) {
@@ -723,6 +736,93 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
     }
 
+    private var findSubsJob: Job? = null
+    private var subsWanted: SubsWanted? = null
+    private var foundSubs: List<FoundSub>? = null
+    private var foundSubsAt = -1
+    private val notice = mutableStateOf<PlayerNotice?>(null)
+
+    /** Forgets what was found for the episode before, and looks again if this one comes without subtitles. */
+    private fun startFindingSubtitles() {
+        findSubsJob?.cancel()
+        subsWanted = null
+        foundSubs = null
+        foundSubsAt = -1
+        notice.value = null
+        if (!isLayout(PHONE) || !YozoraPrefs.findSubtitles.isOn) return
+        val language = preferredAutoSelectSubtitles?.ifBlank { null } ?: return
+        findSubsJob = viewLifecycleOwner.lifecycleScope.launch {
+            // The subtitles inside the video are only known once it plays
+            withTimeoutOrNull(20_000) { while ((player.getDuration() ?: 0) <= 0) delay(300) }
+            delay(1500)
+            if (viewModel.state.subtitles.any { it.matchesLanguageCode(language) }) return@launch
+            useFoundSubtitles(language, byHand = false)
+        }
+    }
+
+    private fun findSubtitlesNow() {
+        val language = preferredAutoSelectSubtitles?.ifBlank { null } ?: SubFinder.appLanguage()
+        findSubsJob?.cancel()
+        notice.value = PlayerNotice(getString(R.string.yz_subs_looking))
+        findSubsJob = viewLifecycleOwner.lifecycleScope.launch { useFoundSubtitles(language, byHand = true) }
+    }
+
+    private fun wantedSubtitles(language: String): SubsWanted? {
+        val about = getMetaData()
+        val response = viewModel.state.generatorState?.response
+        val type = response?.type ?: (currentMeta as? ExtractorUri)?.tvType ?: (currentMeta as? ResultEpisode)?.tvType
+        val name = about.name ?: response?.name ?: return null
+        if (!type.hasOneName()) return null
+        val season = about.season ?: cleanTitle(name).season
+        // Nobody can tell which number "the last season" has
+        if (season == LAST_SEASON) return null
+        val link = currentSelectedLink
+        return SubsWanted(
+            name, language, season, about.episode, response?.year,
+            response?.getImdbId()?.ifBlank { null }, response?.getTMDbId()?.toIntOrNull(),
+            listOfNotNull(link?.first?.name, link?.first?.url?.substringBefore('?')?.substringAfterLast('/'), link?.second?.name).joinToString(" ")
+        )
+    }
+
+    /** Puts on the best ones that were not tried yet. */
+    private suspend fun useFoundSubtitles(language: String, byHand: Boolean) {
+        val wanted = subsWanted?.takeIf { it.language == language } ?: wantedSubtitles(language).also { foundSubs = null } ?: return
+        subsWanted = wanted
+        val all = foundSubs ?: SubFinder.find(wanted).also {
+            foundSubs = it
+            foundSubsAt = -1
+        }
+        val length = player.getDuration()?.takeIf { it > 0 }
+        val languageName = fromTagToLanguageName(language) ?: language
+        while (foundSubsAt < all.lastIndex) {
+            foundSubsAt++
+            val ready = SubFinder.prepare(all[foundSubsAt], wanted, length) ?: continue
+            val ctx = context ?: return
+            val url = Uri.fromFile(ready.file).toString()
+            val data = SubtitleData(
+                ready.sub.release.ifBlank { languageName }, "", url, SubtitleOrigin.DOWNLOADED_FILE, url.toSubtitleMimeType(), emptyMap(), language
+            )
+            viewModel.addSubtitles(setOf(data))
+            player.setActiveSubtitles(viewModel.state.subtitles)
+            player.saveData()
+            player.reloadPlayer(ctx)
+            setSubtitles(data, false)
+            notice.value = PlayerNotice(
+                getString(R.string.yz_subs_found, languageName),
+                listOfNotNull(
+                    (getString(R.string.yz_subs_another) to ::findSubtitlesNow).takeIf { foundSubsAt < all.lastIndex },
+                    getString(R.string.yz_subs_timing) to { showSubtitleOffsetDialog() }
+                )
+            )
+            return
+        }
+        if (byHand) {
+            notice.value = PlayerNotice(getString(if (all.isEmpty()) R.string.yz_subs_none else R.string.yz_subs_no_more))
+            // From the start again the next time
+            foundSubs = null
+        }
+    }
+
     private fun loadLink(link: VideoLink?, sameEpisode: Boolean) {
         if (link == null) return
         isPlayerActive.set(true)
@@ -773,6 +873,7 @@ class GeneratorPlayer : FullScreenPlayer() {
             resetSkipButton()
             // Resets subtitle delay, as we watch some other content
             player.setSubtitleOffset(0)
+            startFindingSubtitles()
         }
     }
 
@@ -1328,22 +1429,11 @@ class GeneratorPlayer : FullScreenPlayer() {
                 }
             }
             if (subsProvidersIsActive) {
-                if (query != null) row(getString(R.string.yz_subs_first), R.drawable.yz_download) {
+                row(
+                    getString(if (foundSubsAt >= 0 && foundSubs != null) R.string.yz_subs_try_another else R.string.yz_subs_first), R.drawable.yz_download
+                ) {
                     close()
-                    showToast(R.string.loading)
-                    addFirstSub(
-                        SubtitleSearch(
-                            query = query,
-                            imdbId = response?.getImdbId(),
-                            tmdbId = response?.getTMDbId()?.toIntOrNull(),
-                            malId = response?.getMalId()?.toIntOrNull(),
-                            aniListId = response?.getAniListId()?.toIntOrNull(),
-                            epNumber = metadata.episode,
-                            seasonNumber = metadata.season,
-                            lang = getAutoSelectLanguageTagIETF().ifBlank { null },
-                            year = viewModel.currentSubtitleYear.value
-                        )
-                    )
+                    findSubtitlesNow()
                 }
                 row(getString(R.string.yz_subs_search), R.drawable.yz_search) {
                     close()
@@ -2869,6 +2959,16 @@ class GeneratorPlayer : FullScreenPlayer() {
             return
         }
         viewModel.attachGenerator(generator, index)
+        if (isLayout(PHONE)) (binding.root as? ConstraintLayout)?.addView(ComposeView(binding.root.context).apply {
+            setContent { PlayerNoticeBar(notice.value) { old -> if (notice.value === old) notice.value = null } }
+        }, ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.WRAP_CONTENT, ConstraintLayout.LayoutParams.WRAP_CONTENT).apply {
+            topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+            startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+            endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+            constrainedWidth = true
+            val space = (12 * resources.displayMetrics.density).toInt()
+            setMargins(space, space * 6, space, 0)
+        })
         binding.root.findViewById<ComposeView>(R.id.yz_below)?.setContent {
             CloudStreamThemeAppSettings {
                 UprightPage(

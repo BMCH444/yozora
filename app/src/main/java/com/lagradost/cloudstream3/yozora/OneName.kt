@@ -180,19 +180,41 @@ object OneName {
     private fun TmdbItem.isRated() = (voteCount ?: 0) >= 5
 
     private suspend fun look(name: String, kind: TitleKind, year: Int?): String? {
-        val wanted = plainKey(name)
-        val found = TmdbBrowse.search(name).filter { it.fits(kind, year) }.trusted()
-        val exact = found.filter { item -> listOfNotNull(item.shown(), item.original()).any { plainKey(it) == wanted } }
-        exact.firstOrNull { it.isRated() }?.let { return it.bestName() }
-        // It has another name in the list. It only counts when this name is one of them
-        for (item in found.take(3)) {
-            if (namesOf(item).any { plainKey(it) == wanted }) return item.bestName()
-        }
-        exact.firstOrNull()?.let { return it.bestName() }
+        lookItem(name, kind, year)?.let { return it.bestName() }
         if (kind == TitleKind.Anime || kind == TitleKind.Other) {
+            val wanted = plainKey(name)
             kitsu(name).firstOrNull { anime -> anime.all.any { plainKey(it) == wanted } }?.let { return it.english ?: name }
         }
         return null
+    }
+
+    private suspend fun lookItem(name: String, kind: TitleKind, year: Int?): TmdbItem? {
+        val wanted = plainKey(name)
+        val found = TmdbBrowse.search(name).filter { it.fits(kind, year) }.trusted()
+        val exact = found.filter { item -> listOfNotNull(item.shown(), item.original()).any { plainKey(it) == wanted } }
+        exact.firstOrNull { it.isRated() }?.let { return it }
+        // It has another name in the list. It only counts when this name is one of them
+        for (item in found.take(3)) {
+            if (namesOf(item).any { plainKey(it) == wanted }) return item
+        }
+        return exact.firstOrNull()
+    }
+
+    /** Titles that start like this or are called like this, while it is being typed. */
+    suspend fun suggest(text: String): List<Suggestion> = TmdbBrowse.search(text).filter { it.posterPath != null }.trusted().take(6)
+        .mapNotNull { item ->
+            val isMovie = item.mediaType == "movie"
+            val kind = if (isMovie) TitleKind.Movie else TitleKind.Series
+            Suggestion(item.bestName() ?: return@mapNotNull null, item.toTitle(isMovie)?.poster, kind, item.year())
+        }.distinctBy { plainKey(it.name) to it.year }
+
+    /** The same title in the list, only when it is surely the same. */
+    suspend fun inList(raw: String, isMovie: Boolean, year: Int?): TmdbItem? {
+        val clean = cleanTitle(raw)
+        val kind = if (isMovie) TitleKind.Movie else TitleKind.Series
+        lookItem(clean.name, kind, year ?: clean.year)?.let { return it }
+        val other = look(clean.name, TitleKind.Anime, null)?.takeIf { plainKey(it) != plainKey(clean.name) } ?: return null
+        return lookItem(other, kind, year ?: clean.year)
     }
 
     private suspend fun namesOf(item: TmdbItem): List<String> {

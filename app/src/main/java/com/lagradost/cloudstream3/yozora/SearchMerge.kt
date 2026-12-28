@@ -95,16 +95,24 @@ fun mergeResults(query: String, perSource: Collection<List<SearchResponse>>, wor
         perSource.forEach { source -> source.getOrNull(index)?.let(merger::add) }
     }
 
+    return merger.list.sortedBy { closeness(query, it, work) }
+}
+
+internal const val SAME = 0
+internal const val FAR = 3
+
+/** How close a title is to what was typed. The smaller the closer. */
+internal fun closeness(query: String, group: TitleGroup, work: Work?): Int {
     val wanted = titleKey(query)
-    return merger.list.sortedBy {
-        val key = titleKey(it.name)
-        when {
-            work != null && it.name == work.name -> if (it.season == null || it.season == 1) -2 else -1
-            key == wanted -> 0
-            key.startsWith(wanted) -> 1
-            key.contains(wanted) -> 2
-            else -> 3
-        }
+    val key = titleKey(group.name)
+    // "it" is not in "kitty", but "عمالقة" is in "العمالقة"
+    fun String.has(part: String) = part.isNotEmpty() && (if (part.length < 4) " $this ".contains(" $part") else contains(part))
+    return when {
+        work != null && group.name == work.name -> if (group.season == null || group.season == 1) -2 else -1
+        key == wanted -> SAME
+        key.startsWith(wanted) -> 1
+        key.has(wanted) || (work != null && key.has(plainKey(work.name))) -> 2
+        else -> FAR
     }
 }
 

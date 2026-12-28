@@ -2026,7 +2026,11 @@ class CS3IPlayer : IPlayer {
     override fun reloadPlayer(context: Context) {
         Log.i(TAG, "reloadPlayer")
 
+        // Wanted rather than actual: a video that is still loading is not playing yet, but should start.
+        // Releasing pauses the old player, so this has to be read before it
+        val shouldPlay = exoPlayer?.playWhenReady ?: isPlaying
         releasePlayer(false)
+        isPlaying = shouldPlay
         currentLink?.let {
             loadOnlinePlayer(context, it)
         } ?: currentDownloadedFile?.let {

@@ -32,8 +32,9 @@ class SubDlApi : SubtitleAPI() {
     }
 
     override suspend fun login(form: AuthLoginResponse): AuthToken? {
-        val email = form.email ?: return null
         val password = form.password ?: return null
+        // Yozora asks for the key itself, so nobody has to give their password to an app
+        val email = form.email?.ifBlank { null } ?: return checkKey(password)
         val tokenResponse = app.post(
             url = "$APIURL/login",
             json = mapOf(
@@ -50,6 +51,12 @@ class SubDlApi : SubtitleAPI() {
         ).parsed<ApiKeyResponse>()
 
         return AuthToken(accessToken = apiResponse.apiKey, payload = email)
+    }
+
+    private suspend fun checkKey(key: String): AuthToken? {
+        // Any film will do, it only has to be allowed to ask
+        val answer = app.get(APIENDPOINT, params = mapOf("api_key" to key, "imdb_id" to "tt1375666", "languages" to "AR"))
+        return if (answer.isSuccessful) AuthToken(accessToken = key, payload = "SubDL") else null
     }
 
     override suspend fun user(token: AuthToken?): AuthUser? {

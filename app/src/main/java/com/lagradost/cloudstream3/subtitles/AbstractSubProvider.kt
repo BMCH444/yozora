@@ -79,9 +79,10 @@ class SubtitleResource {
 
     suspend fun addZipUrl(
         url: String,
+        headers: Map<String, String> = emptyMap(),
         nameGenerator: (String, File) -> String? = { _, _ -> null }
     ) {
-        val source = app.get(url).okhttpResponse.body.source()
+        val source = app.get(url, headers = headers).okhttpResponse.body.source()
         val zip = downloadFile(source)
         val realFiles = unzip(zip)
         zip.deleteRecursively()

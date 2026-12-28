@@ -6,10 +6,19 @@ import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.subtitles.AbstractSubtitleEntities
 import com.lagradost.cloudstream3.subtitles.SubtitleResource
 import com.lagradost.cloudstream3.syncproviders.AuthData
+import com.lagradost.cloudstream3.syncproviders.AuthLoginRequirement
+import com.lagradost.cloudstream3.syncproviders.AuthLoginResponse
+import com.lagradost.cloudstream3.syncproviders.AuthToken
+import com.lagradost.cloudstream3.syncproviders.AuthUser
 import com.lagradost.cloudstream3.syncproviders.SubtitleAPI
 import com.lagradost.cloudstream3.utils.SubtitleHelper
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import java.util.concurrent.TimeUnit
 
 class SubSourceApi : SubtitleAPI() {
@@ -17,15 +26,78 @@ class SubSourceApi : SubtitleAPI() {
     override val idPrefix = "subsource"
 
     override val requiresLogin = false
+    override val hasInApp = true
+    override val inAppLoginRequirement = AuthLoginRequirement(password = true)
+    override val createAccountUrl = "https://subsource.net/dashboard/profile"
 
     companion object {
+        /** The address for those who have a key. The other one is the older way without a key. */
+        const val KEYURL = "https://api.subsource.net/api/v1"
         const val APIURL = "https://api.subsource.net/v1"
+    }
+
+    override suspend fun login(form: AuthLoginResponse): AuthToken? {
+        val key = form.password?.ifBlank { null } ?: return null
+        val answer = app.get("$KEYURL/movies/search", params = mapOf("searchType" to "imdb", "imdb" to "tt1375666"), headers = keyHeader(key))
+        return if (answer.isSuccessful) AuthToken(accessToken = key, payload = name) else null
+    }
+
+    override suspend fun user(token: AuthToken?): AuthUser? = token?.let { AuthUser(id = name.hashCode(), name = name) }
+
+    private fun keyHeader(key: String) = mapOf("X-API-Key" to key)
+
+    /** The answers come as {"data": [...]}, or as the list alone. */
+    private fun rows(text: String): List<JsonObject> {
+        val answer = Json.parseToJsonElement(text)
+        val list = (answer as? JsonObject)?.get("data") ?: answer
+        return (list as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+    }
+
+    private fun JsonObject.text(vararg keys: String): String? = keys.firstNotNullOfOrNull { key ->
+        when (val value = get(key)) {
+            is JsonPrimitive -> value.contentOrNull
+            is JsonArray -> value.filterIsInstance<JsonPrimitive>().mapNotNull { it.contentOrNull }.joinToString(" ")
+            else -> null
+        }?.ifBlank { null }
+    }
+
+    private suspend fun searchWithKey(key: String, query: AbstractSubtitleEntities.SubtitleSearch): List<AbstractSubtitleEntities.SubtitleEntity> {
+        val imdb = query.imdbId ?: return emptyList()
+        val language = SubtitleHelper.fromTagToEnglishLanguageName(query.lang)?.lowercase() ?: return emptyList()
+        val season = query.seasonNumber?.takeIf { it > 0 }
+        val titles = rows(
+            app.get(
+                "$KEYURL/movies/search", headers = keyHeader(key),
+                params = mapOf("searchType" to "imdb", "imdb" to imdb) + (season?.let { mapOf("season" to "$it") } ?: emptyMap())
+            ).text
+        )
+        val title = titles.firstOrNull { season == null || it.text("season")?.toIntOrNull().let { own -> own == null || own == season } }
+        val id = title?.text("movieId", "id") ?: return emptyList()
+        return rows(
+            app.get(
+                "$KEYURL/subtitles", headers = keyHeader(key),
+                params = mapOf("movieId" to id, "language" to language, "page" to "1", "limit" to "100")
+            ).text
+        ).mapNotNull { row ->
+            AbstractSubtitleEntities.SubtitleEntity(
+                idPrefix = idPrefix,
+                name = row.text("releaseInfo", "releaseName", "name").orEmpty(),
+                lang = query.lang ?: return@mapNotNull null,
+                data = KEYURL + "/subtitles/" + (row.text("subtitleId", "id") ?: return@mapNotNull null) + "/download",
+                type = if (season != null) TvType.TvSeries else TvType.Movie,
+                source = name,
+                epNumber = query.epNumber,
+                seasonNumber = query.seasonNumber,
+                isHearingImpaired = row.text("hearingImpaired") in setOf("true", "1"),
+            )
+        }
     }
 
     override suspend fun search(
         auth: AuthData?,
         query: AbstractSubtitleEntities.SubtitleSearch
     ): List<AbstractSubtitleEntities.SubtitleEntity>? {
+        auth?.token?.accessToken?.let { return searchWithKey(it, query) }
         //Only supports Imdb Id search for now
         if (query.imdbId == null) return null
         val queryLang = SubtitleHelper.fromTagToEnglishLanguageName(query.lang)
@@ -91,6 +163,11 @@ class SubSourceApi : SubtitleAPI() {
         auth: AuthData?,
         subtitle: AbstractSubtitleEntities.SubtitleEntity
     ) {
+        if (subtitle.data.startsWith(KEYURL)) {
+            val key = auth?.token?.accessToken ?: return
+            return this.addZipUrl(subtitle.data, keyHeader(key)) { name, _ -> name }
+        }
+
         val data = app.get("$APIURL/subtitle/${subtitle.data}")
             .parsedSafe<DownloadRoot>()
             ?: return
