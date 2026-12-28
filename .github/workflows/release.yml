@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'BMCH444/yozora'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Check that the tag matches the app version
+      run: |
+        version="$(sed -n 's/^versionName = "\(.*\)"/\1/p' gradle/libs.versions.toml)"
+        if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          echo "::error::Tag $GITHUB_REF_NAME does not match versionName $version"
+          exit 1
+        fi
+        echo "VERSION=$version" >> "$GITHUB_ENV"
+
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: 17
+
+    - uses: gradle/actions/setup-gradle@v5
+
+    - name: Decode the signing key
+      env:
+        SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      run: |
+        if [ -z "$SIGNING_KEY" ]; then
+          echo "::error::The SIGNING_KEY secret is missing"
+          exit 1
+        fi
+        echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/yozora.keystore"
+
+    - name: Test and build
+      env:
+        RELEASE_STORE_FILE: ${{ runner.temp }}/yozora.keystore
+        RELEASE_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        RELEASE_KEY_ALIAS: ${{ secrets.ALIAS }}
+        RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+        SIMKL_CLIENT_SECRET: ${{ secrets.SIMKL_CLIENT_SECRET }}
+        MAL_KEY: ${{ secrets.MAL_KEY }}
+        ANILIST_KEY: ${{ secrets.ANILIST_KEY }}
+      run: ./gradlew :app:testStableDebugUnitTest :app:assembleStableRelease
+
+    - name: Publish
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        mv app/build/outputs/apk/stable/release/*.apk "yozora-$VERSION.apk"
+        gh release create "$GITHUB_REF_NAME" "yozora-$VERSION.apk" --title "Yozora $GITHUB_REF_NAME" --generate-notes
