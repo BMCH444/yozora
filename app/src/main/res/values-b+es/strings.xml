@@ -176,8 +176,6 @@
     <string name="subs_subtitle_languages">Idioma del subtítulo</string>
     <string name="picture_in_picture">Imagen en Imagen (PIP)</string>
     <string name="search_provider_text_types">Buscar por tipos</string>
-    <string name="benene_count_text">%d bananas otorgadas a los desarrolladores</string>
-    <string name="benene_count_text_none">No se otorgaron bananas</string>
     <string name="subs_hold_to_reset_to_default">Mantenga pulsado para restablecer los valores predeterminados</string>
     <string name="subs_import_text" formatted="true">Importar fuentes colocándolas en %s</string>
     <string name="continue_watching">Continuar Viendo</string>
@@ -228,8 +226,6 @@
     <string name="lightnovel">App de novela ligera de los mismos desarrolladores</string>
     <string name="anim">App de Anime de los mismos desarrolladores</string>
     <string name="discord">Únete a Discord</string>
-    <string name="benene">Dale una banana a los desarrolladores</string>
-    <string name="benene_des">Banana otorgada</string>
     <string name="no_chromecast_support_toast">El proveedor no tiene soporte para Chromecast</string>
     <string name="no_links_found_toast">Enlaces no encontrados</string>
     <string name="copy_link_toast">Enlaces copiados al portapapeles</string>

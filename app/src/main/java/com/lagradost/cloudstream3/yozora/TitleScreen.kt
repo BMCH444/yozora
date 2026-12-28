@@ -1,6 +1,7 @@
 package com.lagradost.cloudstream3.yozora
 
 import android.content.Intent
+import android.view.ContextThemeWrapper
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.animateContentSize
@@ -48,7 +49,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.mediarouter.app.MediaRouteButton
 import coil3.compose.AsyncImage
+import com.google.android.gms.cast.framework.CastButtonFactory
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.R
@@ -82,6 +86,7 @@ import com.lagradost.cloudstream3.ui.result.getDisplayPosition
 import com.lagradost.cloudstream3.ui.result.getOptions
 import com.lagradost.cloudstream3.ui.result.getTitle
 import com.lagradost.cloudstream3.ui.search.SearchFragment
+import com.lagradost.cloudstream3.utils.AppContextUtils.isCastApiAvailable
 import com.lagradost.cloudstream3.utils.AppContextUtils.loadSearchResult
 import com.lagradost.cloudstream3.utils.AppContextUtils.openBrowser
 import com.lagradost.cloudstream3.utils.BatteryOptimizationChecker.openBatteryOptimizationSettings
@@ -305,6 +310,7 @@ fun TitleScreen(
             R.drawable.yz_back, stringResource(R.string.go_back_img_des),
             Modifier.topInset().padding(horizontal = 16.dp, vertical = 10.dp)
         ) { activity.goBack() }
+        CastButton(Modifier.align(Alignment.TopEnd).topInset().padding(horizontal = 16.dp, vertical = 10.dp))
     }
 
     val data = (page as? Resource.Success)?.value
@@ -460,6 +466,23 @@ fun TitleScreen(
     }
 
     EnginePopups(model)
+}
+
+/** Only shows when there is a TV or a speaker to send the video to. */
+@Composable
+private fun CastButton(modifier: Modifier) {
+    val activity = LocalActivity.current ?: return
+    if (remember { !activity.isCastApiAvailable() }) return
+    AndroidView({ context ->
+        MediaRouteButton(ContextThemeWrapper(context, R.style.AppTheme)).apply {
+            setAlwaysVisible(false)
+            try {
+                CastButtonFactory.setUpMediaRouteButton(activity, this)
+            } catch (t: Throwable) {
+                logError(t)
+            }
+        }
+    }, modifier.size(46.dp))
 }
 
 /** The choices and the waiting message that the engine asks to show. */

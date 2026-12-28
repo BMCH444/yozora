@@ -96,8 +96,6 @@
     <string name="subs_font_size">Kích thước chữ</string>
     <string name="search_provider_text_providers">Tìm kiếm theo nguồn phim</string>
     <string name="search_provider_text_types">Tìm kiếm theo thể loại</string>
-    <string name="benene_count_text">%d lượt ủng hộ đã gửi đến nhà phát triển</string>
-    <string name="benene_count_text_none">Không có lượt ủng hộ đã nhận</string>
     <string name="subs_auto_select_language">Tự động chọn ngôn ngữ</string>
     <string name="subs_download_languages">Ngôn ngữ tải xuống</string>
     <string name="subs_subtitle_languages">Ngôn ngữ phụ đề</string>
@@ -161,8 +159,6 @@
     <string name="lightnovel">Ứng dụng đọc tiểu thuyết của cùng nhà phát triển</string>
     <string name="anim">Ứng dụng xem Anime của cùng nhà phát triển</string>
     <string name="discord">Tham gia cộng đồng trên Discord</string>
-    <string name="benene">Gửi ủng hộ tới nhà phát triển</string>
-    <string name="benene_des">Gửi ủng hộ</string>
     <string name="app_language">Ngôn ngữ ứng dụng</string>
     <string name="no_chromecast_support_toast">Nguồn phim này chưa hỗ trợ Chromecast</string>
     <string name="no_links_found_toast">Không tìm thấy liên kết</string>

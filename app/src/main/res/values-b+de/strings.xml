@@ -102,8 +102,6 @@
     <string name="subs_font_size">Schriftgröße</string>
     <string name="search_provider_text_providers">Suche anhand Anbietern</string>
     <string name="search_provider_text_types">Suche anhand Typen</string>
-    <string name="benene_count_text">%d Benenes an die Devs geschenkt</string>
-    <string name="benene_count_text_none">Noch keine Benenes verschenkt</string>
     <string name="subs_auto_select_language">Sprache automatisch wählen</string>
     <string name="subs_download_languages">Sprachen herunterladen</string>
     <string name="subs_subtitle_languages">Untertitelsprache</string>
@@ -164,8 +162,6 @@
     <string name="lightnovel">Light Novel App von denselben Entwicklern</string>
     <string name="anim">Anime App von denselben Entwicklern</string>
     <string name="discord">Trete dem Discord Server bei</string>
-    <string name="benene">Eine Benene an die Devs schenken</string>
-    <string name="benene_des">Geschenkte Benenes</string>
     <string name="app_language">App-Sprache</string>
     <string name="no_links_found_toast">Keine Links gefunden</string>
     <string name="copy_link_toast">Link in die Zwischenablage kopiert</string>

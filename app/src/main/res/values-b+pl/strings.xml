@@ -85,8 +85,6 @@
     <string name="subs_font_size">Rozmiar czcionki</string>
     <string name="search_provider_text_providers">Szukaj według źródeł</string>
     <string name="search_provider_text_types">Szukaj według typów</string>
-    <string name="benene_count_text">Dano %d bananów</string>
-    <string name="benene_count_text_none">Brak bananów</string>
     <string name="subs_auto_select_language">Wybierz język automatycznie</string>
     <string name="subs_download_languages">Pobieranie języków</string>
     <string name="subs_subtitle_languages">Język napisów</string>
@@ -151,8 +149,6 @@
     <string name="lightnovel">Aplikacja do light novel od nas</string>
     <string name="anim">Aplikacja do anime od nas</string>
     <string name="discord">Serwer Discord</string>
-    <string name="benene">Daj banana programistom</string>
-    <string name="benene_des">Dano banana</string>
     <string name="app_language">Język aplikacji</string>
     <string name="no_chromecast_support_toast">Ten dostawca nie wspiera Chromecast</string>
     <string name="no_links_found_toast">Nie znaleziono linków</string>

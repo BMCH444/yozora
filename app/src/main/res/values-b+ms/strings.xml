@@ -103,12 +103,10 @@
     <string name="popup_resume_download">Sambung muat turun</string>
     <string name="download_storage_text">Storan dalaman</string>
     <string name="search_provider_text_providers">Carian mengikut sumber</string>
-    <string name="benene_count_text">%d Pisang yang diberikan kepada pemaju</string>
     <string name="subs_font_size">Saiz Fon</string>
     <string name="sort_apply">Simpan</string>
     <string name="subs_text_color">Warna teks</string>
     <string name="subs_background_color">Warna latar belakang</string>
-    <string name="benene_count_text_none">Tiada Benenes diberikan</string>
     <string name="subs_auto_select_language">Auto-Pilih Bahasa</string>
     <string name="subs_download_languages">Muat turun Bahasa</string>
     <string name="subs_subtitle_languages">Bahasa Sari kata</string>
@@ -499,8 +497,6 @@
     <string name="redo_setup_process">Redo Proses Persediaan</string>
     <string name="apk_installer_settings">Pemasang APK</string>
     <string name="apk_installer_settings_des">Sebahagian peranti tidak menyokong pemasang pakej baharu. Cuba pilihan lama jika kemas kini tidak dipasang.</string>
-    <string name="benene">Berikan benen kepada devs</string>
-    <string name="benene_des">Diberi pisang</string>
     <string name="app_language">Bahasa App</string>
     <string name="no_chromecast_support_toast">Penyedia ini tidak mempunyai sokongan Chromecast</string>
     <string name="no_links_found_toast">Tiada pautan yang dijumpai</string>

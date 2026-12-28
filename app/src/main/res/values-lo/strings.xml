@@ -117,8 +117,6 @@
     <string name="subs_font_size">ຂະໜາດຟອນທ໌</string>
     <string name="search_provider_text_providers">ຄົ້ນຫາໂດຍໃຊ້ຜູ້ໃຫ້ບໍລິການ</string>
     <string name="search_provider_text_types">ຄົ້ນຫາໂດຍໃຊ້ປະເພດ</string>
-    <string name="benene_count_text">ມອບ Benene ໃຫ້ຜູ້ພັດທະນາແລ້ວ %d ອັນ</string>
-    <string name="benene_count_text_none">ຍັງບໍ່ໄດ້ມອບ Benene</string>
     <string name="subs_auto_select_language">ເລືອກພາສາອັດຕະໂນມັດ</string>
     <string name="subs_download_languages">ພາສາທີ່ຈະດາວໂຫຼດ</string>
     <string name="subs_subtitle_languages">ພາສາຂອງຄຳບັນຍາຍ</string>
@@ -204,8 +202,6 @@
     <string name="lightnovel">ແອັບຯ Light novel ໂດຍຜູ້ພັດທະນາດຽວກັນ</string>
     <string name="anim">ແອັບຯ Anime ໂດຍຜູ້ພັດທະນາດຽວກັນ</string>
     <string name="discord">ເຂົ້າຮ່ວມ Discord</string>
-    <string name="benene">ມອບ Benene ໃຫ້ຜູ້ພັດທະນາ</string>
-    <string name="benene_des">ມອບ Benene ແລ້ວ</string>
     <string name="app_language">ພາສາຂອງແອັບຯ</string>
     <string name="no_chromecast_support_toast">ຜູ້ໃຫ້ບໍລິການນີ້ບໍ່ຮອງຮັບ Chromecast</string>
     <string name="no_links_found_toast">ບໍ່ພົບລິ້ງ</string>

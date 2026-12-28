@@ -89,8 +89,6 @@
     <string name="subs_font_size">Velikost písma</string>
     <string name="search_provider_text_providers">Hledat pomocí poskytovatelů</string>
     <string name="search_provider_text_types">Hledat pomocí typů</string>
-    <string name="benene_count_text">%d benénů darováno vývojářům</string>
-    <string name="benene_count_text_none">Nedarovali jste žádné benény</string>
     <string name="subs_auto_select_language">Automaticky vybrat jazyk</string>
     <string name="subs_download_languages">Stáhnout jazyky</string>
     <string name="subs_subtitle_languages">Jazyk titulků</string>
@@ -149,8 +147,6 @@
     <string name="lightnovel">Nenáročná aplikace pro romány od stejných vývojářů</string>
     <string name="anim">Anime aplikace od stejných vývojářů</string>
     <string name="discord">Připojte se na Discord</string>
-    <string name="benene">Darujte benén vývojářům</string>
-    <string name="benene_des">Benén darován</string>
     <string name="app_language">Jazyk aplikace</string>
     <string name="no_chromecast_support_toast">Tento poskytovatel nemá podporu pro Chromecast</string>
     <string name="no_links_found_toast">Nenalezeny žádné odkazy</string>

@@ -18,16 +18,6 @@ import com.lagradost.cloudstream3.utils.ExtractorLinkType
 // https://mpv-android.github.io/mpv-android/intent.html
 
 //https://github.com/marlboro-advance/mpvEx
-object MpvExPackage: MpvPackageAPI("mpvEx","app.marlboroadvance.mpvex","app.marlboroadvance.mpvex.ui.player.PlayerActivity")
-
-object MpvYTDLPackage : MpvPackageAPI("MPV YTDL", "is.xyz.mpv.ytdl") {
-    override val sourceTypes = setOf(
-        ExtractorLinkType.VIDEO,
-        ExtractorLinkType.DASH,
-        ExtractorLinkType.M3U8
-    )
-}
-
 object MpvPackage : MpvPackageAPI()
 
 open class MpvPackageAPI(appName: String = "MPV", packageName: String = "is.xyz.mpv",intentClass:String = "is.xyz.mpv.MPVActivity"): OpenInAppAction(

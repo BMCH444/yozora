@@ -39,6 +39,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.google.android.material.button.MaterialButton
+import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.CommonActivity.keyEventListener
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.R
@@ -66,6 +67,10 @@ import com.lagradost.cloudstream3.utils.UIHelper.popCurrentPage
 import com.lagradost.cloudstream3.utils.UIHelper.toPx
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.txt
+import com.lagradost.cloudstream3.yozora.SleepTimer
+import com.lagradost.cloudstream3.yozora.choices
+import com.lagradost.cloudstream3.yozora.row
+import com.lagradost.cloudstream3.yozora.showPlayerPanel
 import kotlin.math.roundToInt
 
 private const val SUBTITLE_DELAY_BUNDLE_KEY = "subtitle_delay"
@@ -232,6 +237,8 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
     }
 
     override fun onDestroyView() {
+        playerBinding?.playerHolder?.removeCallbacks(sleep)
+        SleepTimer.clear()
         playerHostView?.releaseOverlayLayoutListener()
         playerBinding = null
         super.onDestroyView()
@@ -240,6 +247,70 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
     open fun showMirrorsDialogue() {
         onPlayerInteraction()
         throw NotImplementedError()
+    }
+
+    open fun showSubtitlesPanel() = Unit
+
+    open fun showEpisodesPanel() = Unit
+
+    private val sleep = Runnable {
+        player.handleEvent(CSPlayerEvent.Pause, PlayerEventSource.UI)
+        SleepTimer.clear()
+        showToast(R.string.yz_sleep_done)
+    }
+
+    /** What is only needed now and then: speed, picture size, audio and the sleep timer. */
+    private fun showMorePanel() {
+        onPlayerInteraction()
+        val act = activity ?: return
+        selectSourceDialog = act.showPlayerPanel(getString(R.string.yz_more), onClosed = {
+            activity?.hideSystemUI()
+            selectSourceDialog = null
+        }) { close ->
+            val speeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+            val speed = player.getPlaybackSpeed()
+            choices(R.string.yz_speed, speeds.map {
+                (if (it == 1f) getString(R.string.yz_normal) else "${it}x".replace(".0x", "x")) to (it == speed)
+            }) {
+                close()
+                setPlayBackSpeed(speeds[it])
+            }
+            choices(R.string.yz_picture_size, PlayerResize.entries.map {
+                getString(it.nameRes) to (it.ordinal == playerHostView?.resizeMode)
+            }) {
+                close()
+                playerHostView?.resizeMode = it
+                playerHostView?.resize(it, false)
+            }
+
+            val minutes = listOf(15, 30, 45, 60)
+            choices(
+                R.string.yz_sleep,
+                listOf(getString(R.string.yz_off) to !SleepTimer.isOn) +
+                        minutes.map { getString(R.string.yz_minutes, it) to (SleepTimer.minutes == it) } +
+                        (getString(R.string.yz_sleep_episode) to SleepTimer.afterEpisode)
+            ) {
+                close()
+                playerBinding?.playerHolder?.removeCallbacks(sleep)
+                when (it) {
+                    0 -> SleepTimer.clear()
+                    minutes.size + 1 -> SleepTimer.setAfterEpisode()
+                    else -> {
+                        SleepTimer.setMinutes(minutes[it - 1])
+                        playerBinding?.playerHolder?.postDelayed(sleep, minutes[it - 1] * 60_000L)
+                    }
+                }
+            }
+
+            if (playerBinding?.playerTracksBtt?.isVisible == true) row(getString(R.string.yz_audio), R.drawable.yz_audio) {
+                close()
+                showTracksDialogue()
+            }
+            if (playBackCompressorEnabled) row(getString(R.string.compressor), R.drawable.yz_tune) {
+                close()
+                showCompressorDialog()
+            }
+        }
     }
 
     open fun showTracksDialogue() {
@@ -318,7 +389,8 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             val titleMove = if (isShowing) 0f else -50.toPx.toFloat()
 
             listOfNotNull(
-                playerVideoTitleHolder,
+                // On a phone the title is above the progress bar and moves with it
+                playerVideoTitleHolder.takeIf { !isLayout(PHONE) },
                 playerVideoTitleRez,
                 playerVideoInfo,
                 playerGoBackHolder,
@@ -331,10 +403,6 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
             val playerBarMove = if (isShowing) 0f else 50.toPx.toFloat()
             bottomPlayerBar.animateY(playerBarMove)
-
-            if (isLayout(PHONE)) {
-                playerEpisodesButton.animateX(if (isShowing) 0f else 50.toPx.toFloat())
-            }
 
             val fadeTo = if (isShowing) 1f else 0f
             val fadeAnimation = AlphaAnimation(1f - fadeTo, fadeTo)
@@ -1067,7 +1135,7 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
 
     private fun updateLockUI() {
         playerBinding?.apply {
-            playerLock.setIconResource(if (isLocked) R.drawable.video_locked else R.drawable.video_unlocked)
+            playerLock.setIconResource(if (isLocked) R.drawable.yz_lock else R.drawable.yz_unlock)
             val color = if (isLocked) context?.colorFromAttribute(R.attr.colorPrimary)
             else Color.WHITE
             if (color != null) {
@@ -1612,7 +1680,19 @@ open class FullScreenPlayer : AbstractPlayerFragment<FragmentPlayerBinding>(
             }
             playerEpisodesButton.setOnClickListener {
                 onPlayerInteraction()
-                toggleEpisodesOverlay(show = true)
+                if (isLayout(PHONE)) showEpisodesPanel() else toggleEpisodesOverlay(show = true)
+            }
+
+            // These are only in the phone layout
+            view.findViewById<View>(R.id.yz_player_subs)?.setOnClickListener {
+                onPlayerInteraction()
+                showSubtitlesPanel()
+            }
+            view.findViewById<View>(R.id.yz_player_more)?.setOnClickListener { showMorePanel() }
+            view.findViewById<View>(R.id.yz_player_rotate)?.setOnClickListener {
+                onPlayerInteraction()
+                autoHide()
+                toggleRotate()
             }
         }
         // init UI

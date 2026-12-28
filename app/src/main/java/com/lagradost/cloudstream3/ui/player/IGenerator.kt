@@ -6,9 +6,7 @@ import com.lagradost.cloudstream3.utils.ExtractorLinkType
 val LOADTYPE_INAPP = setOf(
     ExtractorLinkType.VIDEO,
     ExtractorLinkType.DASH,
-    ExtractorLinkType.M3U8,
-    ExtractorLinkType.TORRENT,
-    ExtractorLinkType.MAGNET
+    ExtractorLinkType.M3U8
 )
 
 val LOADTYPE_INAPP_DOWNLOAD = setOf(

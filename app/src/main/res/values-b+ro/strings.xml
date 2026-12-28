@@ -92,8 +92,6 @@
     <string name="subs_font_size">Dimensiune</string>
     <string name="search_provider_text_providers">Căutare în funcție de furnizor</string>
     <string name="search_provider_text_types">Căutare în funcție de tip</string>
-    <string name="benene_count_text">%d banane oferite dezvoltatorilor</string>
-    <string name="benene_count_text_none">Nu s-au oferit banane</string>
     <string name="subs_auto_select_language">Selectare automată a limbii</string>
     <string name="subs_download_languages">Descarcă limbi străine</string>
     <string name="subs_subtitle_languages">Limba subtitrării</string>
@@ -154,8 +152,6 @@
     <string name="lightnovel">&gt;Aplicație Light Novel realizată de aceiași dezvoltator</string>
     <string name="anim">Aplicație Anime realizată de aceiași dezvoltatorilor</string>
     <string name="discord">Alăturați-vă pe Discord</string>
-    <string name="benene">Oferiți dezvoltatorilor o banană</string>
-    <string name="benene_des">Oferă o banană</string>
     <string name="app_language">Limba aplicației</string>
     <string name="no_chromecast_support_toast">Acest furnizor nu are suport pentru Chromecast</string>
     <string name="no_links_found_toast">Nu s-au găsit link-uri</string>

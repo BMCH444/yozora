@@ -76,7 +76,6 @@ import com.lagradost.cloudstream3.CommonActivity.setActivityInstance
 import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.CommonActivity.updateLocale
 import com.lagradost.cloudstream3.CommonActivity.updateTheme
-import com.lagradost.cloudstream3.actions.temp.fcast.FcastManager
 import com.lagradost.cloudstream3.databinding.ActivityMainBinding
 import com.lagradost.cloudstream3.databinding.ActivityMainTvBinding
 import com.lagradost.cloudstream3.databinding.BottomResultviewPreviewBinding
@@ -119,6 +118,7 @@ import com.lagradost.cloudstream3.ui.search.SearchResultBuilder
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
 import com.lagradost.cloudstream3.yozora.YozoraFragmentFactory
 import com.lagradost.cloudstream3.yozora.YozoraNav
+import com.lagradost.cloudstream3.yozora.usefulGesturesOnByDefault
 import com.lagradost.cloudstream3.yozora.YozoraNavBar
 import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
@@ -1215,6 +1215,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         setNavigationBarColorCompat(R.attr.primaryGrayBackground)
         updateLocale()
         updateTv()
+        if (isLayout(PHONE)) usefulGesturesOnByDefault(this)
         // Has to be there before the old screens are restored
         supportFragmentManager.fragmentFactory = YozoraFragmentFactory()
         super.onCreate(savedInstanceState)
@@ -2021,7 +2022,6 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         //    runAutoUpdate()
         //}
 
-        FcastManager().init(this, false)
 
         APIRepository.dubStatusActive = getApiDubstatusSettings()
 

@@ -145,4 +145,7 @@
         <item quantity="one">%d episode</item>
         <item quantity="other">%d episodes</item>
     </plurals>
+    <string name="yz_close">Close</string>
+    <string name="yz_link_order">Order of the links</string>
+    <string name="yz_subs_style">Size and colour</string>
 </resources>

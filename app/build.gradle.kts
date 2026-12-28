@@ -111,6 +111,14 @@ android {
         }
     }
 
+    // One small file for each kind of phone, and one that works on all of them
+    splits.abi {
+        isEnable = releaseStoreFile != null
+        reset()
+        include("arm64-v8a", "armeabi-v7a")
+        isUniversalApk = true
+    }
+
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
@@ -295,8 +303,6 @@ dependencies {
     // Deprecated; will be removed once extensions have time to migrate from using it
     implementation("me.xdrop:fuzzywuzzy:1.4.0")
 
-    // Torrent Support
-    implementation(libs.torrentserver)
 
     // Downloading & Networking
     implementation(libs.work.runtime.ktx)

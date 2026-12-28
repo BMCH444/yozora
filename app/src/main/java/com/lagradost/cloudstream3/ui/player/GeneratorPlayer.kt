@@ -130,6 +130,12 @@ import com.lagradost.cloudstream3.utils.UIHelper.toPx
 import com.lagradost.cloudstream3.utils.downloader.DownloadUtils.getImageBitmapFromUrl
 import com.lagradost.cloudstream3.utils.setText
 import com.lagradost.cloudstream3.utils.txt
+import com.lagradost.cloudstream3.yozora.SleepTimer
+import com.lagradost.cloudstream3.yozora.isStarted
+import com.lagradost.cloudstream3.yozora.isWatched
+import com.lagradost.cloudstream3.yozora.minutesLeft
+import com.lagradost.cloudstream3.yozora.row
+import com.lagradost.cloudstream3.yozora.showPlayerPanel
 import com.lagradost.cloudstream3.utils.videoskip.VideoSkipStamp
 import com.lagradost.cloudstream4.AppSettings
 import com.lagradost.safefile.SafeFile
@@ -514,14 +520,10 @@ class GeneratorPlayer : FullScreenPlayer() {
         isPlayerActive.set(true)
         // manage UI
         binding?.playerLoadingOverlay?.isVisible = false
-        val isTorrent =
-            link.first?.type == ExtractorLinkType.MAGNET || link.first?.type == ExtractorLinkType.TORRENT
 
         playerBinding?.downloadHeader?.isVisible = false
-        playerBinding?.downloadHeaderToggle?.isVisible = isTorrent
-        if (!isLayout(PHONE)) {
-            playerBinding?.downloadBothHeader?.isVisible = isTorrent
-        }
+        playerBinding?.downloadHeaderToggle?.isVisible = false
+        playerBinding?.downloadBothHeader?.isVisible = false
 
         showDownloadProgress(DownloadEvent(0, 0, 0, null))
 
@@ -1022,8 +1024,164 @@ class GeneratorPlayer : FullScreenPlayer() {
         }
 
 
+    private fun closePanel() {
+        activity?.hideSystemUI()
+        selectSourceDialog = null
+    }
+
+    /** The links of this episode, the best one is the automatic choice. */
+    private fun showQualityPanel() {
+        val ctx = activity ?: return
+        val links = viewModel.state.sortLinks(currentQualityProfile)
+            .filter { it.shouldUseLink || it.link == currentSelectedLink }
+        fun nameOf(link: VideoLink) = link.first?.name ?: link.second?.name.orEmpty()
+        val best = links.firstOrNull()?.link
+        val byQuality = links.map { it.link }.sortedByDescending { it.first?.quality ?: 0 }
+
+        selectSourceDialog = ctx.showPlayerPanel(getString(R.string.yz_quality), onClosed = ::closePanel) { close ->
+            if (best != null) row(
+                getString(R.string.yz_automatic), detail = nameOf(best), selected = currentSelectedLink == best
+            ) {
+                close()
+                if (currentSelectedLink != best) loadLink(best, true)
+            }
+            byQuality.filter { it != best }.forEach { link ->
+                val quality = Qualities.getStringByInt(link.first?.quality).trim()
+                row(
+                    quality.ifEmpty { nameOf(link) }, detail = nameOf(link).takeIf { quality.isNotEmpty() },
+                    selected = link == currentSelectedLink
+                ) {
+                    close()
+                    if (currentSelectedLink != link) loadLink(link, true)
+                }
+            }
+            if (viewModel.state.links.any { it.first != null }) row(
+                getString(R.string.yz_link_order), R.drawable.yz_list
+            ) {
+                close()
+                val sources = viewModel.state.links.mapNotNull { it.first?.let { link -> LinkSource(link) } }
+                QualityProfileDialog(ctx, R.style.DialogFullscreenPlayer, sources, currentQualityProfile) {
+                    currentQualityProfile = it.id
+                }.apply {
+                    setOnDismissListener {
+                        viewModel.state.clearSortedLinksCache()
+                        activity?.hideSystemUI()
+                    }
+                }.show()
+            }
+        }
+    }
+
+    override fun showSubtitlesPanel() {
+        val ctx = activity ?: return
+        currentSelectedSubtitles = player.getCurrentPreferredSubtitle()
+        val current = currentSelectedSubtitles
+        val subtitles = sortSubs(viewModel.state.subtitles)
+        val metadata = getMetaData()
+        val response = viewModel.state.generatorState?.response
+        val query = metadata.name ?: response?.name
+
+        // Some changes only show after the video was opened again
+        fun apply(needsReload: Boolean) {
+            if (needsReload) currentSelectedLink?.let { loadLink(it, true) }
+        }
+
+        val selectedAt = subtitles.indexOf(current) + 1
+        selectSourceDialog = ctx.showPlayerPanel(
+            getString(R.string.yz_subtitles), startAt = maxOf(0, selectedAt - 2), onClosed = ::closePanel
+        ) { close ->
+            row(getString(R.string.yz_off), selected = current == null) {
+                close()
+                if (current != null) apply(noSubtitles())
+            }
+            subtitles.forEach { subtitle ->
+                val origin = when (subtitle.origin) {
+                    SubtitleOrigin.URL -> R.string.subtitles_from_online
+                    SubtitleOrigin.DOWNLOADED_FILE -> R.string.downloaded
+                    SubtitleOrigin.EMBEDDED_IN_VIDEO -> R.string.subtitles_from_embedded
+                }
+                row(
+                    subtitle.originalName.html().toString(), selected = subtitle == current,
+                    detail = subtitle.nameSuffix.html().toString().ifBlank { getString(origin) }
+                ) {
+                    close()
+                    if (subtitle != current) apply(setSubtitles(subtitle, true))
+                }
+            }
+            if (subsProvidersIsActive) {
+                if (query != null) row(getString(R.string.yz_subs_first), R.drawable.yz_download) {
+                    close()
+                    showToast(R.string.loading)
+                    addFirstSub(
+                        SubtitleSearch(
+                            query = query,
+                            imdbId = response?.getImdbId(),
+                            tmdbId = response?.getTMDbId()?.toIntOrNull(),
+                            malId = response?.getMalId()?.toIntOrNull(),
+                            aniListId = response?.getAniListId()?.toIntOrNull(),
+                            epNumber = metadata.episode,
+                            seasonNumber = metadata.season,
+                            lang = getAutoSelectLanguageTagIETF().ifBlank { null },
+                            year = viewModel.currentSubtitleYear.value
+                        )
+                    )
+                }
+                row(getString(R.string.yz_subs_search), R.drawable.yz_search) {
+                    close()
+                    openOnlineSubPicker(ctx, response) { activity?.hideSystemUI() }
+                }
+            }
+            row(getString(R.string.yz_subs_file), R.drawable.yz_subs) {
+                close()
+                openSubPicker()
+            }
+            if (playerBinding?.playerSubtitleOffsetBtt?.isVisible == true) row(
+                getString(R.string.yz_subs_later), R.drawable.yz_clock
+            ) {
+                close()
+                playerBinding?.playerSubtitleOffsetBtt?.performClick()
+            }
+            row(getString(R.string.yz_subs_style), R.drawable.yz_palette) {
+                close()
+                SubtitlesFragmentDialog2().apply { systemBarsAddPadding = true }
+                    .show(parentFragmentManager, "SubtitleSettings")
+            }
+        }
+    }
+
+    override fun showEpisodesPanel() {
+        val ctx = activity ?: return
+        val playing = viewModel.state.generatorState?.index ?: 0
+        val episodes = allMeta.orEmpty()
+        selectSourceDialog = ctx.showPlayerPanel(
+            getString(R.string.yz_episodes), startAt = maxOf(0, playing - 1), onClosed = ::closePanel
+        ) { close ->
+            episodes.forEachIndexed { index, episode ->
+                val number = getString(R.string.yz_episode_number, episode.episode)
+                val name = episode.name?.takeIf { it.isNotBlank() }
+                val detail = when {
+                    episode.isWatched -> getString(R.string.yz_watched)
+                    episode.isStarted -> getString(R.string.yz_minutes_left, minutesLeft(episode))
+                    else -> null
+                }
+                row(
+                    name ?: number, selected = index == playing,
+                    detail = listOfNotNull(number.takeIf { name != null }, detail).joinToString(" · ").ifEmpty { null }
+                ) {
+                    close()
+                    if (index != playing) {
+                        isNextEpisode = false
+                        releasePlayer()
+                        viewModel.loadThisEpisode(index)
+                    }
+                }
+            }
+        }
+    }
+
     override fun showMirrorsDialogue() {
         onPlayerInteraction()
+        if (isLayout(PHONE)) return showQualityPanel()
         try {
             currentSelectedSubtitles = player.getCurrentPreferredSubtitle()
             //println("CURRENT SELECTED :$currentSelectedSubtitles of $currentSubs")
@@ -1964,6 +2122,32 @@ class GeneratorPlayer : FullScreenPlayer() {
         return ""
     }
 
+    /** The name of the title on one line, and the episode under it. */
+    private fun setTwoLineTitle() {
+        val meta = currentMeta
+        val name = when (meta) {
+            is ResultEpisode -> meta.name
+            is ExtractorUri -> meta.name
+            else -> null
+        }?.takeIf { it.isNotBlank() }
+        val (episode, season) = when (meta) {
+            is ResultEpisode -> meta.episode.takeIf { meta.tvType.isEpisodeBased() } to meta.season
+            is ExtractorUri -> meta.episode.takeIf { meta.tvType.isEpisodeBased() } to meta.season
+            else -> null to null
+        }
+        val header = getHeaderName()?.takeIf { it.isNotBlank() }
+        val details = listOfNotNull(
+            season?.takeIf { it > 0 && episode != null }?.let { "${getString(R.string.season)} $it" },
+            episode?.let { getString(R.string.yz_episode_number, it) },
+            name?.takeIf { it != header }
+        ).joinToString(" · ")
+        playerBinding?.playerVideoTitle?.text = header ?: name.orEmpty()
+        view?.findViewById<TextView>(R.id.yz_player_subtitle)?.apply {
+            text = details
+            isVisible = details.isNotEmpty()
+        }
+    }
+
     fun setTitle() {
         var playerVideoTitle = getPlayerVideoTitle()
 
@@ -1982,13 +2166,15 @@ class GeneratorPlayer : FullScreenPlayer() {
 
         playerBinding?.playerEpisodeFillerHolder?.isVisible = isFiller ?: false
         playerBinding?.playerVideoTitle?.text = playerVideoTitle
+        if (isLayout(PHONE)) setTwoLineTitle()
         playerBinding?.offlinePin?.isVisible = viewModel.generator is DownloadFileGenerator
     }
 
     fun setPlayerDimen(widthHeight: Pair<Int, Int>?) {
         val resolution = widthHeight?.let { "${it.first}x${it.second}" }
         val name = currentSelectedLink?.first?.name ?: currentSelectedLink?.second?.name
-        val title = getHeaderName()
+        // On a phone the title already has its own place
+        val title = getHeaderName().takeIf { !isLayout(PHONE) }
 
         val result = listOfNotNull(
             title?.takeIf { showTitle && it.isNotBlank() },
@@ -2394,6 +2580,7 @@ class GeneratorPlayer : FullScreenPlayer() {
     @MainThread
     fun releasePlayer() {
         player.release()
+        SleepTimer.onEpisodeChanged()
         resetSkipButton()
         lastRecordedPosition = 0L
         currentSelectedSubtitles = null

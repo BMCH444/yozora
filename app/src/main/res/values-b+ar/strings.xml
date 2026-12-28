@@ -87,8 +87,6 @@
     <string name="subs_font_size">حجم الخط</string>
     <string name="search_provider_text_providers">البحث باستخدام المصادر</string>
     <string name="search_provider_text_types">البحث باستخدام الأنواع</string>
-    <string name="benene_count_text">%d الموزات المعطاة الى المطورين</string>
-    <string name="benene_count_text_none">لم يتم إعطاء موز</string>
     <string name="subs_auto_select_language">تحديد اللغة تلقائيًا</string>
     <string name="subs_download_languages">لغات التحميل</string>
     <string name="subs_subtitle_languages">لغة الترجمة</string>
@@ -153,8 +151,6 @@
     <string name="lightnovel">تطبيق روايات خفيف من نفس المطورين</string>
     <string name="anim">تطبيق أنمي من نفس المطورين</string>
     <string name="discord">انضم إلى الديسكورد</string>
-    <string name="benene">إعط موزة للمطورين</string>
-    <string name="benene_des">الموز المُعطي</string>
     <string name="app_language">لغة التطبيق</string>
     <string name="no_chromecast_support_toast">هذا المزود ليس لديه دعم كروم كاست</string>
     <string name="no_links_found_toast">لم يتم العثور على روابط</string>

@@ -95,8 +95,6 @@
     <string name="subs_font_size">Lettergrootte</string>
     <string name="search_provider_text_providers">Zoeken met providers</string>
     <string name="search_provider_text_types">Zoeken met types</string>
-    <string name="benene_count_text">%d Bananen gegeven aan ontwikkelaars</string>
-    <string name="benene_count_text_none">Geen Bananen gegeven</string>
     <string name="subs_auto_select_language">Taal automatisch selecteren</string>
     <string name="subs_download_languages">Talen downloaden</string>
     <string name="subs_subtitle_languages">Ondertiteltaal</string>
@@ -157,8 +155,6 @@
     <string name="lightnovel">Light novel app van dezelfde ontwikkelaars</string>
     <string name="anim">Anime app by the same devs</string>
     <string name="discord">Word lid van ons Discord kanaal</string>
-    <string name="benene">Geef een banaan aan de ontwikkelaars</string>
-    <string name="benene_des">Gegeven banaan</string>
     <string name="app_language">App Taal</string>
     <string name="no_chromecast_support_toast">Deze provider heeft geen Chromecast-ondersteuning</string>
     <string name="no_links_found_toast">Geen links gevonden</string>

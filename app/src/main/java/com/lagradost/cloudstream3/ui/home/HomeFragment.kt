@@ -98,20 +98,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>(
         val configEvent = EmptyEvent()
         var currentSpan = 1
 
-        private val errorProfilePics = listOf(
-            R.drawable.monke_benene,
-            R.drawable.monke_burrito,
-            R.drawable.monke_coco,
-            R.drawable.monke_cookie,
-            R.drawable.monke_flusdered,
-            R.drawable.monke_funny,
-            R.drawable.monke_like,
-            R.drawable.monke_party,
-            R.drawable.monke_sob,
-            R.drawable.monke_drink,
-        )
-
-        val errorProfilePic = errorProfilePics.random()
+        val errorProfilePic = R.drawable.yz_me
 
         fun Context.getDisplayName(apiName: String?): String? {
             return when (apiName) {

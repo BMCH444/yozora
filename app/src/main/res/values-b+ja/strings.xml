@@ -219,7 +219,6 @@
     <string name="swipe_to_change_settings">スワイプして設定を変更します</string>
     <string name="subs_outline_color">輪郭の色</string>
     <string name="subs_subtitle_elevation">字幕の標高</string>
-    <string name="benene_count_text">%d ベネネスが開発者に与えられました</string>
     <string name="vpn_might_be_needed">このプロバイダーが正しく動作するには VPN が必要になる可能性があります</string>
     <string name="vpn_torrent">このプロバイダーは torrent です、VPN をお勧めします</string>
     <string name="player_size_settings">プレーヤーのサイズ変更ボタン</string>
@@ -404,7 +403,6 @@
     <string name="backup_frequency">バックアップ頻度</string>
     <string name="picture_in_picture_des">他のアプリの上にミニプレイヤーで再生し続ける</string>
     <string name="downloads_empty">現在ダウンロードはがありません。</string>
-    <string name="benene_count_text_none">ベネネは与えられていません</string>
     <string name="double_tap_to_seek_settings">ダブルタップでシーク</string>
     <string name="android_tv_interface_off_seek_settings_summary">プレーヤーが非表示のときに使用されるシーク量</string>
     <string name="resize_zoom">ズーム</string>
@@ -474,8 +472,6 @@
     <string name="subscription_in_progress_notification">購読している番組を更新中</string>
     <string name="biometric_authentication_title">Yozoraをアンロック</string>
     <string name="apply_on_restart">変更を反映するにはアプリを再起動してください。</string>
-    <string name="benene">開発者にベネネを与える</string>
-    <string name="benene_des">与えられたベネネ</string>
     <string name="use">使用</string>
     <string name="quality_sd">SD</string>
     <string name="apk_installer_settings_des">一部のスマートフォンは新しいパッケージインストーラをサポートしていません。アップデートがインストールされない場合はレガシーオプションを試してください。</string>

@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.ui.settings
 
+import android.os.Build
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream4.viewmodels.GithubFile
@@ -49,6 +50,16 @@ object GithubReleases : GithubRepository {
 
     private val defaultHeaders = mapOf("Accept" to "application/vnd.github.v3+json")
 
+    private val abis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+
+    /** The small file made for this phone, or else the one that works on every phone. */
+    fun pickApk(names: List<String>, supported: List<String>): Int? {
+        // x86 is also the start of x86_64, so the whole name part has to match
+        fun abiOf(name: String) = abis.firstOrNull { name.contains(it) }
+        val best = supported.firstNotNullOfOrNull { abi -> names.indexOfFirst { abiOf(it) == abi }.takeIf { it >= 0 } }
+        return best ?: names.indexOfFirst { abiOf(it) == null }.takeIf { it >= 0 }
+    }
+
     @Throws
     override suspend fun getSha(
         userName: String,
@@ -86,9 +97,8 @@ object GithubReleases : GithubRepository {
         ).parsed<GithubRelease>()
 
         // Find the first correct asset, given that we might have other binaries we release in the same version
-        val foundAsset = latestRelease.assets.firstOrNull { asset ->
-            asset.contentType == contentType
-        }
+        val apks = latestRelease.assets.filter { it.contentType == contentType }
+        val foundAsset = pickApk(apks.map { it.name }, Build.SUPPORTED_ABIS.toList())?.let { apks[it] }
 
         if (foundAsset == null) {
             throw FileNotFoundException()

@@ -94,8 +94,6 @@
     <string name="subs_font_size">Dimensione</string>
     <string name="search_provider_text_providers">Cerca per provider</string>
     <string name="search_provider_text_types">Cerca per tipo</string>
-    <string name="benene_count_text">%d banane date agli sviluppatori</string>
-    <string name="benene_count_text_none">Nessuna banana data</string>
     <string name="subs_auto_select_language">Selezione automatica lingua</string>
     <string name="subs_download_languages">Lingue da scaricare</string>
     <string name="subs_subtitle_languages">Lingue sottotitoli</string>
@@ -160,8 +158,6 @@
     <string name="lightnovel">App per Light Novel degli stessi sviluppatori</string>
     <string name="anim">App per Anime degli stessi sviluppatori</string>
     <string name="discord">Entra in Discord</string>
-    <string name="benene">Dai una banana agli sviluppatori</string>
-    <string name="benene_des">Dai una banana</string>
     <string name="app_language">Lingua app</string>
     <string name="no_chromecast_support_toast">Questo provider non ha il supporto per Chromecast</string>
     <string name="no_links_found_toast">Nessun link trovato</string>

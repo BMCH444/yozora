@@ -95,8 +95,6 @@
     <string name="subs_font_size">Veličina fonta</string>
     <string name="search_provider_text_providers">Traži koristeći pružatelje usluga</string>
     <string name="search_provider_text_types">Traži koristeći vrste</string>
-    <string name="benene_count_text">%d banana dano programerima</string>
-    <string name="benene_count_text_none">Nisi dao ni jednu bananu</string>
     <string name="subs_auto_select_language">Automatski odabir jezika</string>
     <string name="subs_download_languages">Preuzmi jezike</string>
     <string name="subs_subtitle_languages">Jezik titlova</string>
@@ -161,8 +159,6 @@
     <string name="lightnovel">Aplikacija za romane od istih programera</string>
     <string name="anim">Anime aplikacija od istih programera</string>
     <string name="discord">Pridruži se Discordu</string>
-    <string name="benene">Daj bananu programerima</string>
-    <string name="benene_des">Dane banane</string>
     <string name="app_language">Jezik aplikacije</string>
     <string name="no_chromecast_support_toast">Ovaj pružatelj usluga nema podršku za Chromecast</string>
     <string name="no_links_found_toast">Nisu pronađene poveznice</string>

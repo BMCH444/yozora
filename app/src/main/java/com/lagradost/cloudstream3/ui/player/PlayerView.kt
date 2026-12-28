@@ -61,6 +61,7 @@ import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLayout
 import com.lagradost.cloudstream3.ui.subtitles.SaveCaptionStyle
 import com.lagradost.cloudstream3.ui.subtitles.SubtitlesFragment
+import com.lagradost.cloudstream3.yozora.SleepTimer
 import com.lagradost.cloudstream3.utils.AppContextUtils
 import com.lagradost.cloudstream3.utils.AppContextUtils.requestLocalAudioFocus
 import com.lagradost.cloudstream3.utils.DataStoreHelper
@@ -821,7 +822,9 @@ class PlayerView @JvmOverloads constructor(
             is VideoEndedEvent -> {
                 // Only play next episode if autoplay is on (default).
                 val ctx = context
-                if (PreferenceManager.getDefaultSharedPreferences(ctx)
+                if (SleepTimer.afterEpisode) {
+                    showToast(R.string.yz_sleep_done)
+                } else if (PreferenceManager.getDefaultSharedPreferences(ctx)
                         ?.getBoolean(ctx.getString(R.string.autoplay_next_key), true) == true
                 ) {
                     player.handleEvent(CSPlayerEvent.NextEpisode, source = PlayerEventSource.Player)

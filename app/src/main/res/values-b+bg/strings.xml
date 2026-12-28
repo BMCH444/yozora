@@ -91,8 +91,6 @@
     <string name="subs_font_size">Размер на шрифта</string>
     <string name="search_provider_text_providers">Търсене чрез доставчици</string>
     <string name="search_provider_text_types">Търсене с помощта на типове</string>
-    <string name="benene_count_text">%d Банан/а даден/и на разработчиците</string>
-    <string name="benene_count_text_none">Не е/са даден/и Банан/и</string>
     <string name="subs_auto_select_language">Автоматичен избор на език</string>
     <string name="subs_download_languages">Изтегляне на езици</string>
     <string name="subs_subtitle_languages">Език на субтитрите</string>
@@ -157,8 +155,6 @@
     <string name="lightnovel">Light novel - приложение от същите разработчици</string>
     <string name="anim">Приложение за аниме от същите разработчици</string>
     <string name="discord">Присъединете се към Discord</string>
-    <string name="benene">Дайте банан/и разработчиците</string>
-    <string name="benene_des">Даден/и банан/и</string>
     <string name="app_language">Език на приложението</string>
     <string name="no_chromecast_support_toast">Този доставчик няма поддръжка за Chromecast</string>
     <string name="no_links_found_toast">Няма намерени връзки</string>

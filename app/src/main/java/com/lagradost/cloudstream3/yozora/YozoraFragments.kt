@@ -1,14 +1,17 @@
 package com.lagradost.cloudstream3.yozora
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.Composable
+import androidx.core.content.edit
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentFactory
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.preference.PreferenceManager
 import com.lagradost.cloudstream3.MainActivity
 import com.lagradost.cloudstream3.R
 import com.lagradost.cloudstream3.ui.download.DownloadChildFragment
@@ -31,6 +34,15 @@ import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.UIHelper.setNavigationBarColorCompat
 import com.lagradost.cloudstream4.compose.Screen
 import com.lagradost.cloudstream4.compose.createComposeView
+
+/** Everyone expects these from a player, so they are on until the user turns them off. */
+fun usefulGesturesOnByDefault(context: Context) {
+    val settings = PreferenceManager.getDefaultSharedPreferences(context)
+    settings.edit {
+        listOf(R.string.double_tap_enabled_key, R.string.speedup_key).map(context::getString)
+            .filter { !settings.contains(it) }.forEach { putBoolean(it, true) }
+    }
+}
 
 /** A screen that draws under the status bar, each one leaves the room it needs. */
 abstract class YozoraFragment : Fragment(), Screen {

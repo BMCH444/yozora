@@ -68,8 +68,6 @@
     <string name="subs_font">Γραμματοσειρά</string>
     <string name="search_provider_text_providers">Αναζήτηση βάσει παρόχων</string>
     <string name="search_provider_text_types">Αναζήτηση βάσει τύπων</string>
-    <string name="benene_count_text">%d μπανάνες δόθηκαν στους προγραμματιστές</string>
-    <string name="benene_count_text_none">Καμία μπανάνα δεν δόθηκε</string>
     <string name="subs_auto_select_language">Αυτόματη επιλογή γλώσσας</string>
     <string name="subs_download_languages">Λήψη γλωσσών</string>
     <string name="subs_hold_to_reset_to_default">Κρατήστε πατημένο για επαναφορά στις προεπιλεγμένες τιμές</string>
@@ -106,8 +104,6 @@
     <string name="lightnovel">Εφαρμογή βιβλίων από τους ίδιους προγραμματιστές</string>
     <string name="anim">Εφαρμογή άνιμε από τους ίδιους προγραμματιστές</string>
     <string name="discord">Βρείτε μας στο Discord</string>
-    <string name="benene">Δώστε μία μπανάνα στους προγραμματιστές</string>
-    <string name="benene_des">Μπανάνα δόθηκε</string>
     <string name="player_speed_text_format" formatted="true">Ταχύτητα (%.2fx)</string>
     <string name="rated_format" formatted="true">Βαθμολογία: %.1f</string>
     <string name="new_update_format" formatted="true">Νέα διαθέσιμη ενημέρωση! \n%1$s -&gt; %2$s</string>

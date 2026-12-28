@@ -117,8 +117,6 @@
     <string name="subs_font_size">Madhësia e shkrimit</string>
     <string name="search_provider_text_providers">Kërko duke përdorur ofruesit</string>
     <string name="search_provider_text_types">Kërko duke përdorur tipet</string>
-    <string name="benene_count_text">%d Banane të dhëna për developer-at</string>
-    <string name="benene_count_text_none">Asnjë Banane e dhënë</string>
     <string name="subs_auto_select_language">Zgjedhje automatike e gjuhës</string>
     <string name="subs_download_languages">Shkarko gjuhët</string>
     <string name="subs_subtitle_languages">Gjuha e titrave</string>
@@ -204,8 +202,6 @@
     <string name="lightnovel">Aplikacioni Light Novel nga të njëjtit developer-a</string>
     <string name="anim">Aplikacioni i Anime-ve nga të njëjtit developer-a</string>
     <string name="discord">Na u bashko në Discord</string>
-    <string name="benene">Jep një banane për developer-at</string>
-    <string name="benene_des">Banane të dhëna</string>
     <string name="app_language">Gjuha e aplikacionit</string>
     <string name="no_chromecast_support_toast">Ky ofrues nuk suporton Chromecast</string>
     <string name="no_links_found_toast">Nuk u gjetën lidhje</string>

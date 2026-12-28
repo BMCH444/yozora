@@ -76,8 +76,6 @@
     <string name="subs_font_size">Skriftstørrelse</string>
     <string name="search_provider_text_providers">Søk med leverandører</string>
     <string name="search_provider_text_types">Søk med typer</string>
-    <string name="benene_count_text">%d Benenes gitt til utvikler</string>
-    <string name="benene_count_text_none">Nei Benenes gitt</string>
     <string name="subs_auto_select_language">Velg språk automatisk</string>
     <string name="subs_download_languages">Last ned språk</string>
     <string name="subs_hold_to_reset_to_default">Hold inne for å tilbakestille</string>
@@ -115,8 +113,6 @@
     <string name="lightnovel">Light novel app av samme devs</string>
     <string name="anim">Anime app av samme devs</string>
     <string name="discord">Bli med Discord</string>
-    <string name="benene">Gi en benene til devs</string>
-    <string name="benene_des">Gitt benene</string>
     <string name="app_language">appspråk</string>
     <string name="no_chromecast_support_toast">Denne leverandøren har ingen Chromecast-støtte</string>
     <string name="no_links_found_toast">Ingen lenker funnet</string>

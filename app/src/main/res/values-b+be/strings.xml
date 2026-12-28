@@ -115,8 +115,6 @@
     <string name="subs_font_size">Памер шрыфту</string>
     <string name="search_provider_text_providers">Пошук праз пастаўшчыкоў</string>
     <string name="search_provider_text_types">Пошук праз тыпы</string>
-    <string name="benene_count_text">%d бенена(ў) дадзена распрацоўшчыкам</string>
-    <string name="benene_count_text_none">Бененаў не дадзена</string>
     <string name="subs_auto_select_language">Выбраць мову аўтаматычна</string>
     <string name="subs_download_languages">Спампаваць мовы</string>
     <string name="subs_subtitle_languages">Мова субцітраў</string>
@@ -198,8 +196,6 @@
     <string name="lightnovel">Лёгкая праграма для раманаў ад тых жа распрацоўшчыкаў</string>
     <string name="anim">Праграма для анімэ ад тых жа распрацоўшчыкаў</string>
     <string name="discord">Далучайцеся да Discord</string>
-    <string name="benene">Даць распрацоўшчыкам бенен</string>
-    <string name="benene_des">Дадзена бененаў</string>
     <string name="app_language">Мова праграмы</string>
     <string name="no_chromecast_support_toast">У гэтага пастаўшчыка няма падтрымкі Chromecast</string>
     <string name="no_links_found_toast">Спасылак не знойдзена</string>

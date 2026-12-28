@@ -95,8 +95,6 @@
     <string name="subs_font_size">Yazı Boyutu</string>
     <string name="search_provider_text_providers">Sağlayıcıları kullanarak ara</string>
     <string name="search_provider_text_types">Türleri kullanarak ara</string>
-    <string name="benene_count_text">Geliştiricilere %d muz verildi</string>
-    <string name="benene_count_text_none">Hiç muz verilmedi</string>
     <string name="subs_auto_select_language">Otomatik Seçilecek Dil</string>
     <string name="subs_download_languages">İndirilecek Diller</string>
     <string name="subs_subtitle_languages">Altyazı Dili</string>
@@ -161,8 +159,6 @@
     <string name="lightnovel">Aynı geliştiricilerin Lightnovel Crawler uygulaması</string>
     <string name="anim">Aynı geliştiricilerin anime uygulaması</string>
     <string name="discord">Discord\'a katıl</string>
-    <string name="benene">Geliştiricilere muz ver</string>
-    <string name="benene_des">Verilen muz</string>
     <string name="app_language">Uygulama dili</string>
     <string name="no_chromecast_support_toast">Bu sağlayıcının Chromecast desteği yok</string>
     <string name="no_links_found_toast">Bağlantı bulunamadı</string>

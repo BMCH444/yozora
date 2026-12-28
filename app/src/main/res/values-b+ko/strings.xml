@@ -145,8 +145,6 @@
     <string name="lightnovel">같은 개발자가 만든 라이트 노벨 앱</string>
     <string name="anim">같은 개발자가 만든 애니메이션 앱</string>
     <string name="discord">Discord에 참여하기</string>
-    <string name="benene">개발자에게 바나나 주기</string>
-    <string name="benene_des">바나나 줌</string>
     <string name="app_language">앱 언어</string>
     <string name="no_links_found_toast">링크를 찾을 수 없음</string>
     <string name="copy_link_toast">클립보드에 링크 복사함</string>
@@ -470,8 +468,6 @@
     <string name="play_livestream_button">라이브 스트리밍 재생</string>
     <string name="stream">네트워크 스트림</string>
     <string name="search_provider_text_types">유형을 사용하여 검색</string>
-    <string name="benene_count_text">개발자에게 %d 바나나 줌</string>
-    <string name="benene_count_text_none">바나나를 주지 않음</string>
     <string name="action_open_watching">상세 정보</string>
     <string name="action_open_play">@string/home_play</string>
     <string name="normal_no_plot">플롯을 찾을 수 없음</string>

@@ -102,7 +102,6 @@
     <string name="subs_font">Betűtípus</string>
     <string name="search_provider_text_types">Keresés típusok szerint</string>
     <string name="search_provider_text_providers">Keresés szolgáltatók szerint</string>
-    <string name="benene_count_text">%d Banán adva a fejlesztőknek</string>
     <string name="subs_download_languages">Nyelvek letöltése</string>
     <string name="subs_hold_to_reset_to_default">Tartsa lenyomva az alapértelmezett érték visszaállításához</string>
     <string name="subs_import_text" formatted="true">Betűtípusok importálása %s</string>
@@ -194,7 +193,6 @@
     <string name="updates_settings_des">Automatikusan keressen új frissítéseket indításkor.</string>
     <string name="github">Github</string>
     <string name="discord">Csatlakozz a Discordhoz</string>
-    <string name="benene">Adj Banánt a fejlesztőknek</string>
     <string name="no_chromecast_support_toast">Ez a szolgáltató nem támogatja a Chromecast-ot</string>
     <string name="no_links_found_toast">Nem található link</string>
     <string name="copy_link_toast">A link vágólapra másolva</string>
@@ -224,7 +222,6 @@
     <string name="swipe_to_change_settings">Csúsztassa ujját a beállítások módosításához</string>
     <string name="swipe_to_change_settings_des">Csúsztassa felf/le az ujját a bal/jobb oldalon a fényerő vagy a hangerő megváltoztatásához</string>
     <string name="backup_settings">Biztonsági mentés</string>
-    <string name="benene_count_text_none">0 Banán a fejlesztőknek</string>
     <string name="swipe_to_seek_settings">Húzd el, hogy beless</string>
     <string name="autoplay_next_settings">Következő epizód automatikus lejátszása</string>
     <string name="autoplay_next_settings_des">Következő epizód lejátszása amikor az aktuális epizód véget ér</string>
@@ -247,7 +244,6 @@
     <string name="backup_failed">Tárolási engedélyek hiányoznak. Kérjük próbálja újra.</string>
     <string name="apk_installer_settings">APK Telepítő</string>
     <string name="apk_installer_settings_des">Egyes telefonok nem támogatják az új csomag telepítőt. Ha a frissítések nem települnek, próbálja meg a régi opciót.</string>
-    <string name="benene_des">Banán adva</string>
     <string name="poster_ui_settings">A felhasználói felület elemeinek bekapcsolása a poszteren</string>
     <string name="no_update_found">Nem található frissítés</string>
     <string name="check_for_update">Frissítés keresése</string>

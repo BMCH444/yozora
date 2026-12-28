@@ -88,8 +88,6 @@
     <string name="subs_font_size">Ukuran Fonta</string>
     <string name="search_provider_text_providers">Cari menggunakan penyedia</string>
     <string name="search_provider_text_types">Cari menggunakan jenis</string>
-    <string name="benene_count_text">%d piseng diberikan kepada pengembang</string>
-    <string name="benene_count_text_none">Tidak ada piseng yang diberikan</string>
     <string name="subs_auto_select_language">Pilih Bahasa Otomatis</string>
     <string name="subs_download_languages">Unduh Bahasa</string>
     <string name="subs_hold_to_reset_to_default">Tahan untuk mengatur ulang ke bawaan</string>
@@ -147,8 +145,6 @@
     <string name="lightnovel">Aplikasi novel ringan dari developer yang sama</string>
     <string name="anim">Aplikasi anime dari developer yang sama</string>
     <string name="discord">Bergabung dengan Discord</string>
-    <string name="benene">Berikan sebuah piseng kepada developer</string>
-    <string name="benene_des">Piseng yang diberikan</string>
     <string name="app_language">Bahasa Aplikasi</string>
     <string name="no_chromecast_support_toast">Penyedia ini tidak memiliki dukungan Chromecast</string>
     <string name="no_links_found_toast">Tidak Ada Tautan Yang Ditemukan</string>

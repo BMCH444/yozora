@@ -95,8 +95,6 @@
     <string name="subs_font_size">字體大小</string>
     <string name="search_provider_text_providers">按片源搜尋</string>
     <string name="search_provider_text_types">按類型搜尋</string>
-    <string name="benene_count_text">賞開發人員 %d 根香蕉當小費</string>
-    <string name="benene_count_text_none">不給小費</string>
     <string name="subs_auto_select_language">自動選擇語言</string>
     <string name="subs_download_languages">下載語言</string>
     <string name="subs_subtitle_languages">字幕語言</string>
@@ -161,8 +159,6 @@
     <string name="lightnovel">由相同開發者開發的輕小說應用程式</string>
     <string name="anim">由相同開發者開發的動漫應用程式</string>
     <string name="discord">加入 Discord</string>
-    <string name="benene">送開發者一根香蕉</string>
-    <string name="benene_des">送香蕉</string>
     <string name="app_language">應用程式語言</string>
     <string name="no_chromecast_support_toast">此片源不支援 Chromecast</string>
     <string name="no_links_found_toast">未找到連結</string>

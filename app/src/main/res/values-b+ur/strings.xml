@@ -80,8 +80,6 @@
     <string name="subs_font">لکھائی</string>
     <string name="subs_font_size">حرف کا سائز</string>
     <string name="search_provider_text_types">انواع کا استعمال کرتے ہوئے تلاش کریں</string>
-    <string name="benene_count_text">%d ایپ بنانے والے کیلئے 🍌</string>
-    <string name="benene_count_text_none">کیلے نہیں</string>
     <string name="subs_auto_select_language">زبان خود بخود منتخب کریں</string>
     <string name="subs_download_languages">زبانیں ڈاؤن لوڈ کریں</string>
     <string name="subs_subtitle_languages">ترجمہ کی زبان</string>
@@ -132,8 +130,6 @@
     <string name="lightnovel">یہ لائٹ ناول ایپ وہی ڈویلپرز نے تیار کی ہے جو اس ایپ کو ڈویلپ کیا ہے</string>
     <string name="anim">یہ اینمی ایپ وہی ڈویلپرز نے تیار کی ہے جو اس ایپ کو ڈویلپ کیا ہے</string>
     <string name="discord">ڈسکارڈ میں شامل ہوں</string>
-    <string name="benene">شکریہ ڈویلپرز کو! آپ کا کام شاندار ہے</string>
-    <string name="benene_des">تعریفیں</string>
     <string name="app_language">ایپ کی زبان</string>
     <string name="no_chromecast_support_toast">اس فراہم کنندہ کے پاس کروم کاسٹ سپورٹ نہیں ہے</string>
     <string name="no_links_found_toast">کوئی لنکس نہیں ملے</string>

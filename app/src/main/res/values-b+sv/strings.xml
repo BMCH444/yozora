@@ -62,8 +62,6 @@
     <string name="subs_font">Font</string>
     <string name="search_provider_text_providers">Sök med hjälp av leverantörer</string>
     <string name="search_provider_text_types">Sök med hjälp av typer</string>
-    <string name="benene_count_text">%d bananer donerade till utvecklarna</string>
-    <string name="benene_count_text_none">Inga bananer givna</string>
     <string name="subs_auto_select_language">Välj språk automatiskt</string>
     <string name="subs_download_languages">Ladda ner språk</string>
     <string name="subs_hold_to_reset_to_default">Håll ned för att återställa till standardinställningen</string>
@@ -98,8 +96,6 @@
     <string name="lightnovel">Lightnovel app av samma utvecklare</string>
     <string name="anim">Anime app av samma utvecklare</string>
     <string name="discord">Gå med i Discord-gruppen</string>
-    <string name="benene">Ge en banan till utvecklarna</string>
-    <string name="benene_des">Ge banan</string>
     <string name="app_language">Språk</string>
     <string name="no_chromecast_support_toast">Denna leverantör har inget Chromecast-stöd</string>
     <string name="no_links_found_toast">Inga länkar hittades</string>

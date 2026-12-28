@@ -91,8 +91,6 @@
     <string name="subs_font_size">Tamanho da Fonte</string>
     <string name="search_provider_text_providers">Procurar usando fornecedores</string>
     <string name="search_provider_text_types">Procurar usando tipos</string>
-    <string name="benene_count_text">%d Benenes dadas aos devs</string>
-    <string name="benene_count_text_none">Nenhum Benene dada</string>
     <string name="subs_auto_select_language">Auto-seleção de Idioma</string>
     <string name="subs_download_languages">Transferir Idiomas</string>
     <string name="subs_subtitle_languages">Idioma da Legenda</string>
@@ -155,8 +153,6 @@
     <string name="github">Github</string>
     <string name="lightnovel">App light novel pelos mesmos devs</string>
     <string name="discord">Junte-se ao Discord</string>
-    <string name="benene">Dar um benene aos devs</string>
-    <string name="benene_des">Benene dada</string>
     <string name="app_language">Idioma da App</string>
     <string name="no_chromecast_support_toast">Este fornecedor não tem suporte para Chromecast</string>
     <string name="no_links_found_toast">Nenhum Link Encontrado</string>

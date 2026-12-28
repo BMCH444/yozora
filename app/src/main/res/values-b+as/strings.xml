@@ -165,8 +165,6 @@
     <string name="subs_font_size">ফণ্টৰ আকাৰ</string>
     <string name="search_provider_text_types">প্ৰকাৰৰ দ্বাৰা সন্ধান কৰক</string>
     <string name="search_provider_text_providers">প্ৰদানকাৰীৰে সন্ধান কৰক</string>
-    <string name="benene_count_text">%d জন ডেভেলপাৰক বেঙেনা দিয়া হৈছে</string>
-    <string name="benene_count_text_none">কোনো বেঙেনা দিয়া হোৱা নাই</string>
     <string name="subs_auto_select_language">স্বয়ংক্ৰিয় ভাষা নিৰ্বাচন</string>
     <string name="subs_download_languages">ভাষাসমূহ ডাউনলোড কৰক</string>
     <string name="subs_subtitle_languages">সাবটাইটেল ভাষা</string>
@@ -224,8 +222,6 @@
     <string name="lightnovel">একেই ডেভেলপাৰৰ দ্বাৰা লাইট নভেল এপ্‌</string>
     <string name="discord">Discordত যোগদান কৰক</string>
     <string name="no_links_found_toast">লিংক পোৱা নগল</string>
-    <string name="benene">ডেভেলপাৰক এখন বেঙেনা দিয়ক</string>
-    <string name="benene_des">দিয়া নাম</string>
     <string name="app_language">অ্যাপ ভাষা</string>
     <string name="no_chromecast_support_toast">এই প্ৰদানকাৰীৰ ক্ৰোমকাষ্ট সমৰ্থন নাই</string>
     <string name="copy_link_toast">লিংক ক্লিপব\'ৰ্ডত কপিকৰ কৰা হ’ল</string>

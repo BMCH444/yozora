@@ -924,6 +924,19 @@
         <item name="android:layout_marginEnd">10dp</item>
     </style>
 
+    <!-- An icon without text, on top of the video -->
+    <style name="YozoraPlayerButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">46dp</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">11dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconTint">@color/white</item>
+        <item name="rippleColor">@color/video_button_ripple</item>
+    </style>
+
     <style name="SyncButton" parent="NiceButton">
         <item name="rippleColor">?attr/white</item>
         <item name="iconTint">?attr/textColor</item>
