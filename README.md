@@ -10,6 +10,16 @@ A video app for Android, based on [CloudStream](https://github.com/recloudstream
 
 </div>
 
+## Download
+
+Yozora 0.4.0 · [all versions](https://github.com/BMCH444/yozora/releases)
+
+| Phone | File |
+| --- | --- |
+| Most phones | [arm64, 43 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.4.0-arm64.apk) |
+| Old phones | [armeabi-v7a, 42 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.4.0-arm-old.apk) |
+| Not sure, or the others do not install | [universal, 67 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.4.0-universal.apk) |
+
 ## Features
 
 Everything CloudStream does, with Yozora's own look:
