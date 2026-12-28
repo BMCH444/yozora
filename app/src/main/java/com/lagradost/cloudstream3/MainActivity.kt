@@ -117,6 +117,10 @@ import com.lagradost.cloudstream3.ui.result.SyncViewModel
 import com.lagradost.cloudstream3.ui.search.SearchFragment
 import com.lagradost.cloudstream3.ui.search.SearchResultBuilder
 import com.lagradost.cloudstream3.ui.settings.Globals.EMULATOR
+import com.lagradost.cloudstream3.yozora.YozoraFragmentFactory
+import com.lagradost.cloudstream3.yozora.YozoraNav
+import com.lagradost.cloudstream3.yozora.YozoraNavBar
+import androidx.compose.ui.platform.ComposeView
 import com.lagradost.cloudstream3.ui.settings.Globals.PHONE
 import com.lagradost.cloudstream3.ui.settings.Globals.TV
 import com.lagradost.cloudstream3.ui.settings.Globals.isLandscape
@@ -525,6 +529,7 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
             R.id.navigation_settings_extensions,
             R.id.navigation_settings_plugins,
             R.id.navigation_test_providers,
+            R.id.navigation_yozora_advanced,
         ).contains(destination.id)
 
 
@@ -562,8 +567,11 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         }*/
 
         binding?.apply {
-            navRailView.isVisible = isNavVisible && isLandscape()
-            navView.isVisible = isNavVisible && !isLandscape()
+            val isPhone = isLayout(PHONE)
+            YozoraNav.onDestination(destination.id)
+            findViewById<View?>(R.id.yozora_nav)?.isVisible = isPhone && isNavVisible
+            navRailView.isVisible = !isPhone && isNavVisible && isLandscape()
+            navView.isVisible = !isPhone && isNavVisible && !isLandscape()
             navHostFragment.apply {
                 val marginPx = resources.getDimensionPixelSize(R.dimen.nav_rail_view_width)
                 layoutParams =
@@ -1206,6 +1214,9 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
         enableEdgeToEdgeCompat()
         setNavigationBarColorCompat(R.attr.primaryGrayBackground)
         updateLocale()
+        updateTv()
+        // Has to be there before the old screens are restored
+        supportFragmentManager.fragmentFactory = YozoraFragmentFactory()
         super.onCreate(savedInstanceState)
         try {
             if (isCastApiAvailable()) {
@@ -1727,6 +1738,14 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
                 )
             }
 
+        }
+
+        if (isLayout(PHONE)) findViewById<ComposeView?>(R.id.yozora_nav)?.setContent {
+            CloudStreamThemeAppSettings {
+                YozoraNavBar { tab ->
+                    binding?.navView?.menu?.findItem(tab.id)?.let { onNavDestinationSelected(it, navController) }
+                }
+            }
         }
 
         binding?.navRailView?.apply {
