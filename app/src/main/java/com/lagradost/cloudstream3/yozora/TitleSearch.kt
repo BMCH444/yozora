@@ -186,7 +186,7 @@ class TitleSearch : ViewModel() {
         merging?.join()
         loading = false
         // Results that are the same title under two names only join once their real names are known
-        val unknown = groups.take(24)
+        val unknown = groups.filter { it.best.type.hasOneName() }.take(24)
         unknown.map { group ->
             viewModelScope.launch { OneName.find(CleanTitle(group.name), group.kind, group.year) }
         }.also { jobs ->

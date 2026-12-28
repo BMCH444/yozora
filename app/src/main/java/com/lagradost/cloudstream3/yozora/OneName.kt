@@ -118,7 +118,7 @@ object OneName {
 
     /** The best name that can be told right now, for places that cannot wait. */
     fun now(name: String, type: TvType? = null): String {
-        if (!YozoraPrefs.oneName.isOn) return name
+        if (!YozoraPrefs.oneName.isOn || !type.hasOneName()) return name
         val clean = cleanTitle(name)
         return known(clean, type.toKind(), clean.year) ?: clean.name
     }
@@ -266,6 +266,9 @@ object OneName {
     }
 }
 
+/** Channels are in no list, and adult titles are nobody else's business. */
+fun TvType?.hasOneName() = this != TvType.NSFW && this != TvType.Live
+
 @Composable
 fun seasonText(season: Int?, episode: Int? = null): String? = listOfNotNull(
     when (season) {
@@ -280,7 +283,7 @@ fun seasonText(season: Int?, episode: Int? = null): String? = listOfNotNull(
 @Composable
 fun oneName(raw: String, type: TvType? = null, year: Int? = null): String {
     val on by YozoraPrefs.oneName.flow.collectAsState()
-    if (!on || raw.isBlank()) return raw
+    if (!on || raw.isBlank() || !type.hasOneName()) return raw
     val clean = remember(raw) { cleanTitle(raw) }
     val kind = type.toKind()
     val when_ = year ?: clean.year
