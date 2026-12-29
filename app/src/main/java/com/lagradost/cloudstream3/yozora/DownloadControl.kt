@@ -88,7 +88,7 @@ object DownloadControl {
             delay(2_000)
             val again = running() + DownloadQueueManager.queue.value.map { it.id }
             val left = ids.filter { id ->
-                id !in again && VideoDownloadManager.getDownloadFileInfo(app, id)?.let { it.fileLength < it.totalBytes * COMPLETE } == true
+                id !in again && VideoDownloadManager.getDownloadFileInfo(app, id)?.let { it.totalBytes <= 0 || it.fileLength < it.totalBytes * COMPLETE } == true
             }
             if (left.isNotEmpty()) delete(app, left.toSet(), this)
         }

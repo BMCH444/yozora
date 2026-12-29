@@ -148,9 +148,16 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
     }
     val main = if (firstSource != null) HomeState.Loading else loaded
     // Comparing all the titles takes too long for the thread that draws
-    val mixed by produceState(emptyList<HomeRow>(), main, extras) {
-        value = if (extras.isEmpty()) emptyList() else withContext(Dispatchers.Default) {
-            mixRows(listOf((main as? HomeState.Ready)?.rows.orEmpty()) + extras.map { it.rows })
+    val from = listOf(sourceName) + extras.map { it.name }
+    val mixed by produceState(if (mix.shown.first == from) mix.shown.second else emptyList(), main, extras) {
+        // The first source answers a moment later each time this opens, and the rows should not jump until then
+        val before = mix.shown.second.takeIf { main is HomeState.Loading && mix.shown.first == from && it.isNotEmpty() }
+        value = when {
+            extras.isEmpty() -> emptyList()
+            before != null -> before
+            else -> withContext(Dispatchers.Default) {
+                mixRows(listOf((main as? HomeState.Ready)?.rows.orEmpty()) + extras.map { it.rows })
+            }.also { if (main is HomeState.Ready) mix.shown = from to it }
         }
     }
     val state = when {

@@ -108,7 +108,15 @@ val mutedColor: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVar
 @Composable
 fun <T, R> LiveData<T>.watch(initial: R, read: (T?) -> R): State<R> {
     val owner = LocalLifecycleOwner.current
-    val state = remember(this) { mutableStateOf(initial, neverEqualPolicy()) }
+    // What is known already shows at once, so coming back to a screen does not begin with an empty one
+    val state = remember(this) {
+        val known = try {
+            value?.let(read) ?: initial
+        } catch (_: ConcurrentModificationException) {
+            initial
+        }
+        mutableStateOf(known, neverEqualPolicy())
+    }
     DisposableEffect(this, owner) {
         val observer = Observer<T> { value ->
             // The list may be changing on another thread, in that case one more post follows

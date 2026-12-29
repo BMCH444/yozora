@@ -112,6 +112,9 @@ class HomeMix : ViewModel() {
     private val state = MutableStateFlow<List<Source>>(emptyList())
     val sources: StateFlow<List<Source>> get() = state
 
+    /** What was on the screen last, and from which sources. */
+    var shown: Pair<List<String?>, List<HomeRow>> = emptyList<String?>() to emptyList()
+
     private val jobs = HashMap<String, Job>()
     private val pages = HashMap<Pair<String, String>, Int>()
     private val expanding = HashSet<Pair<String, String>>()

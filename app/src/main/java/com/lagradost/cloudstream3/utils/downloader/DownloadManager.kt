@@ -1090,16 +1090,25 @@ object VideoDownloadManager {
             metadata.setResumeLength(stream.startAt)
             metadata.type = DownloadType.IsPending
 
-            val items = streamLazy(
-                url = link.url.replace(" ", "%20"),
-                referer = link.referer,
-                startByte = stream.startAt,
-                headers = link.headers.appendAndDontOverride(
-                    mapOf(
-                        "user-agent" to USER_AGENT,
+            val items = try {
+                streamLazy(
+                    url = link.url.replace(" ", "%20"),
+                    referer = link.referer,
+                    startByte = stream.startAt,
+                    headers = link.headers.appendAndDontOverride(
+                        mapOf(
+                            "user-agent" to USER_AGENT,
+                        )
                     )
                 )
-            )
+            } catch (t: Throwable) {
+                // Nothing came yet, so do not leave an empty file behind
+                if (stream.startAt <= 0) {
+                    fileStream.closeQuietly()
+                    stream.delete()
+                }
+                throw t
+            }
 
             // too short file, treat it as an invalid link
             if (items.totalLength != null && items.totalLength < minimumSize) {
