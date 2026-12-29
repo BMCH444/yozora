@@ -11,7 +11,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lagradost.api.Log
 import com.lagradost.cloudstream3.CloudStreamApp
+import com.lagradost.cloudstream3.CommonActivity.showToast
 import com.lagradost.cloudstream3.R
+import com.lagradost.cloudstream3.yozora.DownloadControl
 import com.lagradost.cloudstream3.isEpisodeBased
 import com.lagradost.cloudstream3.mvvm.Resource
 import com.lagradost.cloudstream3.mvvm.launchSafe
@@ -446,6 +448,13 @@ class DownloadViewModel : ViewModel() {
         val message = buildDeleteMessage(context, deleteData)
         showDeleteConfirmationDialog(context, message, deleteData.ids, deleteData.parentIds)
     }
+
+    /** For screens that asked already. */
+    fun deleteFiles(context: Context, ids: Set<Int>, onDone: () -> Unit) =
+        DownloadControl.delete(context, ids, viewModelScope) { gone ->
+            onDone()
+            if (gone.size < ids.size) showToast(R.string.yz_delete_failed)
+        }
 
     private fun processSelectedItems(
         context: Context,

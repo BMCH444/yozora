@@ -2086,6 +2086,14 @@ class ResultViewModel2 : ViewModel() {
         } ?: emptyList()
     }
 
+    /** The episodes of all the seasons, as they are chosen now between dubbed and subbed. */
+    fun allEpisodes(): List<ResultEpisode> {
+        val dub = currentIndex?.dubStatus ?: return emptyList()
+        return currentEpisodes.filter { it.key.dubStatus == dub }.flatMap { (indexer, list) ->
+            getEpisodes(indexer, EpisodeRange(0, list.size, 0, 0))
+        }
+    }
+
     private fun getSortedEpisodes(
         episodes: List<ResultEpisode>,
         sorting: EpisodeSortType

@@ -41,7 +41,6 @@
     <string name="yz_download_choose">Download, choose the quality</string>
     <string name="yz_download_all">Download these %d episodes</string>
     <string name="yz_download_all_hint">One after the other</string>
-    <string name="yz_download_unwatched">Only the ones I have not seen (%d)</string>
     <string name="yz_trailer">Trailer</string>
     <string name="yz_share">Share</string>
     <string name="yz_open_site">Open the website</string>
@@ -74,8 +73,6 @@
     <string name="yz_downloading">Downloading</string>
     <string name="yz_on_phone">On this phone</string>
     <string name="yz_waiting">Waiting</string>
-    <string name="yz_pause">Pause or resume</string>
-    <string name="yz_hold_to_delete">Hold an item to delete it.</string>
     <string name="yz_no_downloads">No downloads yet</string>
     <string name="yz_no_downloads_text">Download an episode to watch it without internet.</string>
     <string name="yz_switch_profile">Change or edit the profile</string>
@@ -274,4 +271,61 @@
     <string name="yz_subs_try_another">Try other subtitles</string>
     <string name="yz_subs_none">No subtitles that fit were found</string>
     <string name="yz_subs_no_more">There are no others that fit</string>
+    <string name="yz_one_source">One source</string>
+    <string name="yz_several_sources">Several together</string>
+    <string name="yz_several_sources_text">Choose up to %d. They show as if they were one, and a title they share shows once.</string>
+    <string name="yz_pick_sources">Choose up to %d</string>
+    <string name="yz_pick_episodes">Choose episodes</string>
+    <string name="yz_pick_episodes_text">One, a few, or from this one to that one</string>
+    <string name="yz_unwatched">Not watched</string>
+    <string name="yz_next_count">Next %d</string>
+    <string name="yz_from_episode">From episode</string>
+    <string name="yz_to_episode">To episode</string>
+    <string name="yz_other_episodes">Others</string>
+    <string name="yz_already_downloaded">Already there</string>
+    <string name="yz_all_paused">Paused</string>
+    <string name="yz_queue_counts">%1$d now · %2$d waiting</string>
+    <string name="yz_pause_all">Pause all</string>
+    <string name="yz_resume_all">Resume all</string>
+    <string name="yz_cancel_all">Cancel all</string>
+    <string name="yz_cancel_all_title">Cancel these downloads?</string>
+    <string name="yz_cancel_all_text">What is already on your phone stays.</string>
+    <string name="yz_cancel_one">Cancel</string>
+    <string name="yz_cancel_one_title">Cancel this download?</string>
+    <string name="yz_cancel_one_text">%d%% is already downloaded and will be deleted.</string>
+    <string name="yz_pause_one">Pause</string>
+    <string name="yz_resume">Resume</string>
+    <string name="yz_paused">Paused</string>
+    <string name="yz_preparing">Getting ready…</string>
+    <string name="yz_size_of">%1$s of %2$s</string>
+    <string name="yz_first">First</string>
+    <string name="yz_failed">Did not work</string>
+    <string name="yz_failed_text">Could not be downloaded</string>
+    <string name="yz_try_all_again">Try all again</string>
+    <string name="yz_not_complete">Not complete</string>
+    <string name="yz_not_complete_count">%d not complete</string>
+    <string name="yz_select">Select</string>
+    <string name="yz_selected_count">%d selected</string>
+    <string name="yz_delete_frees">Frees %s.</string>
+    <string name="yz_delete_failed">Some files could not be deleted</string>
+    <plurals name="yz_show_sources">
+        <item quantity="one">Show from %d source</item>
+        <item quantity="other">Show from %d sources</item>
+    </plurals>
+    <plurals name="yz_download_count">
+        <item quantity="one">Download %d episode</item>
+        <item quantity="other">Download %d episodes</item>
+    </plurals>
+    <plurals name="yz_more_waiting">
+        <item quantity="one">Show %d more waiting</item>
+        <item quantity="other">Show %d more waiting</item>
+    </plurals>
+    <plurals name="yz_still_downloading">
+        <item quantity="one">%d more is downloading</item>
+        <item quantity="other">%d more are downloading</item>
+    </plurals>
+    <plurals name="yz_delete_files">
+        <item quantity="one">Delete %d file?</item>
+        <item quantity="other">Delete %d files?</item>
+    </plurals>
 </resources>

@@ -112,6 +112,7 @@ class TitleFragment : YozoraFragment() {
 
     /** Files can only be saved after a folder was chosen, so the first download asks for it. */
     private fun download(action: Int, episodes: List<ResultEpisode>) {
+        DownloadControl.release()
         waitingForFolder += episodes.map { EpisodeClickEvent(action, it) }
         if (context?.getBasePath()?.second != null) return startWaiting()
         try {

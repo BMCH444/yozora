@@ -102,6 +102,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.Closeable
+import com.lagradost.cloudstream3.yozora.DownloadControl
+import android.graphics.Bitmap
+import androidx.collection.LruCache
+import kotlinx.coroutines.channels.Channel
 import java.io.IOException
 import java.io.OutputStream
 
@@ -262,6 +266,20 @@ object VideoDownloadManager {
     }
 
 
+    /** A notification is made again every second, so its picture is kept, and no larger than it is shown. */
+    private val notificationPosters = LruCache<String, Bitmap>(12)
+
+    private fun smallPoster(poster: Bitmap): Bitmap {
+        val scale = 256f / maxOf(poster.width, poster.height)
+        if (scale >= 1f) return poster
+        // The picture belongs to the image loader and may live on the graphics chip, where it cannot be drawn from
+        val source = if (SDK_INT >= Build.VERSION_CODES.O && poster.config == Bitmap.Config.HARDWARE)
+            poster.copy(Bitmap.Config.ARGB_8888, false) else poster
+        return Bitmap.createScaledBitmap(
+            source, (poster.width * scale).toInt().coerceAtLeast(1), (poster.height * scale).toInt().coerceAtLeast(1), true
+        )
+    }
+
     /**
      * @param hlsProgress will together with hlsTotal display another notification if used, to lessen the confusion about estimated size.
      * */
@@ -280,6 +298,11 @@ object VideoDownloadManager {
         bytesPerSecond: Long
     ): Notification? {
         try {
+            // Whoever cancelled a download does not have to be told about it
+            if (state == DownloadType.IsStopped) {
+                NotificationManagerCompat.from(context).cancel(DOWNLOAD_NOTIFICATION_TAG, ep.id)
+                return null
+            }
             if (total <= 0) return null// crash, invalid data
 
             val builder = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
@@ -333,9 +356,9 @@ object VideoDownloadManager {
 
             if (SDK_INT >= Build.VERSION_CODES.O) {
                 if (ep.poster != null) {
-                    val poster = withContext(Dispatchers.IO) {
-                        context.getImageBitmapFromUrl(ep.poster)
-                    }
+                    val poster = notificationPosters[ep.poster] ?: withContext(Dispatchers.IO) {
+                        context.getImageBitmapFromUrl(ep.poster)?.let(::smallPoster)
+                    }?.also { notificationPosters.put(ep.poster, it) }
                     if (poster != null)
                         builder.setLargeIcon(poster)
                 }
@@ -1527,23 +1550,25 @@ object VideoDownloadManager {
             }
         }
 
-        val callback: (CreateNotificationMetadata) -> Unit = { meta ->
-            main {
-                createDownloadNotification(
-                    context,
-                    source,
-                    link.name,
-                    ep,
-                    meta.type,
-                    meta.bytesDownloaded,
-                    meta.bytesTotal,
-                    notificationCallback,
-                    meta.hlsProgress,
-                    meta.hlsTotal,
-                    meta.bytesPerSecond
-                )
-            }
+        // Only the newest state counts. Several downloads at once ask for more notifications than a slow
+        // phone can make, and on the main thread they would hold up the whole app.
+        val states = Channel<CreateNotificationMetadata>(Channel.CONFLATED)
+        CoroutineScope(Dispatchers.Default).launchSafe {
+            for (meta in states) createDownloadNotification(
+                context,
+                source,
+                link.name,
+                ep,
+                meta.type,
+                meta.bytesDownloaded,
+                meta.bytesTotal,
+                notificationCallback,
+                meta.hlsProgress,
+                meta.hlsTotal,
+                meta.bytesPerSecond
+            )
         }
+        val callback: (CreateNotificationMetadata) -> Unit = { meta -> states.trySend(meta) }
 
         try {
             when (link.type) {
@@ -1589,6 +1614,8 @@ object VideoDownloadManager {
             return DownloadStatus.Failed(t)
         } finally {
             extractorJob.cancel()
+            // The last state is still shown
+            states.close()
         }
     }
 
@@ -1781,6 +1808,7 @@ object VideoDownloadManager {
 
                 // Clean up failed work, but only once
                 if (value && !oldField) {
+                    if (!isCancelled) DownloadControl.onFailed(downloadQueueWrapper)
                     cleanup(DownloadType.IsFailed)
                 }
             }
@@ -1934,6 +1962,7 @@ object VideoDownloadManager {
 
         fun startDownload() {
             Log.d(TAG, "Starting download ${downloadQueueWrapper.id}")
+            DownloadControl.onStarted(downloadQueueWrapper.id)
             setKey(KEY_RESUME_IN_QUEUE, downloadQueueWrapper.id.toString(), downloadQueueWrapper)
 
             ioSafe {

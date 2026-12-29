@@ -37,6 +37,8 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import com.lagradost.cloudstream3.utils.downloader.DownloadQueueManager
+import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +60,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -171,6 +174,20 @@ fun LibraryScreen(model: LibraryViewModel) {
                     }
                 }
 
+                item(key = "places") {
+                    val running by VideoDownloadManager.currentDownloads.collectAsState()
+                    val queue by DownloadQueueManager.queue.collectAsState()
+                    val downloads = (running + queue.map { it.id }).size
+                    Row(Modifier.padding(horizontal = ScreenPadding).padding(top = 6.dp), Arrangement.spacedBy(12.dp)) {
+                        Place(
+                            R.drawable.yz_download, stringResource(R.string.title_downloads), downloads.takeIf { it > 0 }, Modifier.weight(1f)
+                        ) { activity.navigate(R.id.navigation_downloads) }
+                        Place(R.drawable.yz_clock, stringResource(R.string.yz_history), history.size.takeIf { it > 0 }, Modifier.weight(1f)) {
+                            open = HISTORY
+                        }
+                    }
+                }
+
                 if (resume.isNotEmpty()) item(key = "resume") {
                     SectionTitle(stringResource(R.string.continue_watching))
                     LazyRow(
@@ -197,17 +214,6 @@ fun LibraryScreen(model: LibraryViewModel) {
 
                         else -> TwoColumns(full) { shelf, modifier ->
                             ShelfCard(shelf.name, shelf.items, shelf.look, modifier) { open = shelf.key }
-                        }
-                    }
-                }
-
-                item(key = "places") {
-                    Row(Modifier.padding(horizontal = ScreenPadding).padding(top = 12.dp), Arrangement.spacedBy(12.dp)) {
-                        Place(R.drawable.yz_download, stringResource(R.string.title_downloads), null, Modifier.weight(1f)) {
-                            activity.navigate(R.id.navigation_downloads)
-                        }
-                        Place(R.drawable.yz_clock, stringResource(R.string.yz_history), history.size.takeIf { it > 0 }, Modifier.weight(1f)) {
-                            open = HISTORY
                         }
                     }
                 }
@@ -619,7 +625,7 @@ private fun NameSheet(title: String, start: String, onClose: () -> Unit, onDone:
         onClose()
     }
     Sheet(title, onClose) {
-        TextBox(name, { name = it.take(40) }, stringResource(R.string.yz_collection_hint), Modifier.padding(horizontal = 24.dp), true, ::done)
+        TextBox(name, { name = it.take(40) }, stringResource(R.string.yz_collection_hint), Modifier.padding(horizontal = 24.dp), true, onDone = ::done)
         MainButton(
             stringResource(R.string.yz_save), Modifier.padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth(), icon = null, enabled = name.isNotBlank()
         ) { done() }
@@ -627,14 +633,15 @@ private fun NameSheet(title: String, start: String, onClose: () -> Unit, onDone:
 }
 
 @Composable
-private fun TextBox(
-    text: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, focus: Boolean = false, onDone: () -> Unit = {}
+fun TextBox(
+    text: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, focus: Boolean = false,
+    keyboard: KeyboardType = KeyboardType.Unspecified, onDone: () -> Unit = {}
 ) {
     val focused = remember { FocusRequester() }
     BasicTextField(
         text, onChange, modifier.fillMaxWidth().height(50.dp).clip(CardShape).background(panelColor).focusRequester(focused), singleLine = true,
         textStyle = TextStyle(MaterialTheme.colorScheme.onBackground, 16.sp), cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone() }),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone() }),
         decorationBox = { field ->
             Box(Modifier.fillMaxSize().padding(horizontal = 16.dp), Alignment.CenterStart) {
                 if (text.isEmpty()) Text(hint, color = mutedColor, fontSize = 16.sp, maxLines = 1)

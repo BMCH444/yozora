@@ -41,7 +41,6 @@
     <string name="yz_download_choose">Télécharger en choisissant la qualité</string>
     <string name="yz_download_all">Télécharger ces %d épisodes</string>
     <string name="yz_download_all_hint">L’un après l’autre</string>
-    <string name="yz_download_unwatched">Seulement les non vus (%d)</string>
     <string name="yz_trailer">Bande-annonce</string>
     <string name="yz_share">Partager</string>
     <string name="yz_open_site">Ouvrir le site</string>
@@ -74,8 +73,6 @@
     <string name="yz_downloading">En cours</string>
     <string name="yz_on_phone">Sur ce téléphone</string>
     <string name="yz_waiting">En attente</string>
-    <string name="yz_pause">Pause ou reprise</string>
-    <string name="yz_hold_to_delete">Appuyez longuement pour supprimer.</string>
     <string name="yz_no_downloads">Aucun téléchargement</string>
     <string name="yz_no_downloads_text">Téléchargez un épisode pour le voir hors connexion.</string>
     <string name="yz_switch_profile">Changer ou modifier le profil</string>
@@ -278,4 +275,66 @@
     <string name="yz_subs_try_another">Essayer d’autres sous-titres</string>
     <string name="yz_subs_none">Aucun sous-titre adapté trouvé</string>
     <string name="yz_subs_no_more">Il n’y en a pas d’autres adaptés</string>
+    <string name="yz_one_source">Une source</string>
+    <string name="yz_several_sources">Plusieurs ensemble</string>
+    <string name="yz_several_sources_text">Choisissez-en jusqu’à %d. Elles s’affichent comme une seule, sans titre en double.</string>
+    <string name="yz_pick_sources">Choisissez-en jusqu’à %d</string>
+    <string name="yz_pick_episodes">Choisir les épisodes</string>
+    <string name="yz_pick_episodes_text">Un, plusieurs, ou de tel à tel épisode</string>
+    <string name="yz_unwatched">Non vus</string>
+    <string name="yz_next_count">%d suivants</string>
+    <string name="yz_from_episode">De l’épisode</string>
+    <string name="yz_to_episode">À l’épisode</string>
+    <string name="yz_other_episodes">Autres</string>
+    <string name="yz_already_downloaded">Déjà là</string>
+    <string name="yz_all_paused">En pause</string>
+    <string name="yz_queue_counts">%1$d en cours · %2$d en attente</string>
+    <string name="yz_pause_all">Tout mettre en pause</string>
+    <string name="yz_resume_all">Tout reprendre</string>
+    <string name="yz_cancel_all">Tout annuler</string>
+    <string name="yz_cancel_all_title">Annuler ces téléchargements ?</string>
+    <string name="yz_cancel_all_text">Ce qui est déjà sur le téléphone reste.</string>
+    <string name="yz_cancel_one">Annuler</string>
+    <string name="yz_cancel_one_title">Annuler ce téléchargement ?</string>
+    <string name="yz_cancel_one_text">%d %% déjà téléchargés seront supprimés.</string>
+    <string name="yz_pause_one">Pause</string>
+    <string name="yz_resume">Reprendre</string>
+    <string name="yz_paused">En pause</string>
+    <string name="yz_preparing">Préparation…</string>
+    <string name="yz_size_of">%1$s sur %2$s</string>
+    <string name="yz_first">En premier</string>
+    <string name="yz_failed">Échec</string>
+    <string name="yz_failed_text">Téléchargement impossible</string>
+    <string name="yz_try_all_again">Tout réessayer</string>
+    <string name="yz_not_complete">Incomplet</string>
+    <string name="yz_not_complete_count">%d incomplets</string>
+    <string name="yz_select">Sélectionner</string>
+    <string name="yz_selected_count">%d sélectionnés</string>
+    <string name="yz_delete_frees">Libère %s.</string>
+    <string name="yz_delete_failed">Certains fichiers n’ont pas pu être supprimés</string>
+    <plurals name="yz_show_sources">
+        <item quantity="one">Afficher %d source</item>
+        <item quantity="many">Afficher %d sources</item>
+        <item quantity="other">Afficher %d sources</item>
+    </plurals>
+    <plurals name="yz_download_count">
+        <item quantity="one">Télécharger %d épisode</item>
+        <item quantity="many">Télécharger %d épisodes</item>
+        <item quantity="other">Télécharger %d épisodes</item>
+    </plurals>
+    <plurals name="yz_more_waiting">
+        <item quantity="one">Voir %d autre en attente</item>
+        <item quantity="many">Voir %d autres en attente</item>
+        <item quantity="other">Voir %d autres en attente</item>
+    </plurals>
+    <plurals name="yz_still_downloading">
+        <item quantity="one">%d autre en téléchargement</item>
+        <item quantity="many">%d autres en téléchargement</item>
+        <item quantity="other">%d autres en téléchargement</item>
+    </plurals>
+    <plurals name="yz_delete_files">
+        <item quantity="one">Supprimer %d fichier ?</item>
+        <item quantity="many">Supprimer %d fichiers ?</item>
+        <item quantity="other">Supprimer %d fichiers ?</item>
+    </plurals>
 </resources>

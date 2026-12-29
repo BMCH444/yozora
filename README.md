@@ -12,13 +12,13 @@ A video app for Android, based on [CloudStream](https://github.com/recloudstream
 
 ## Download
 
-Yozora 0.5.0 · [all versions](https://github.com/BMCH444/yozora/releases)
+Yozora 0.6.0 · [all versions](https://github.com/BMCH444/yozora/releases)
 
 | Phone | File |
 | --- | --- |
-| Most phones | [arm64, 43 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.5.0-arm64.apk) |
-| Old phones | [armeabi-v7a, 42 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.5.0-arm-old.apk) |
-| Not sure, or the others do not install | [universal, 67 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.5.0-universal.apk) |
+| Most phones | [arm64, 43 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.6.0-arm64.apk) |
+| Old phones | [armeabi-v7a, 42 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.6.0-arm-old.apk) |
+| Not sure, or the others do not install | [universal, 67 MB](https://github.com/BMCH444/yozora/raw/download/Yozora-0.6.0-universal.apk) |
 
 ## Features
 
@@ -28,6 +28,8 @@ Everything CloudStream does, with Yozora's own look:
 * Films, series, anime and more in one place, genres, and one search over all sources, in any language.
 * Subtitles in your language found by themselves when a video has none, without an account.
 * One name for a title, whatever each source calls it.
+* Up to three sources on the home screen, as if they were one.
+* Downloads you can pause, cancel and delete, with a choice of exactly which episodes.
 * A library with your lists, your own collections, history and downloads.
 * Watch upright with the episodes under the video. Dead and slow links are changed by themselves.
 * A night-blue theme, next to all of CloudStream's themes.

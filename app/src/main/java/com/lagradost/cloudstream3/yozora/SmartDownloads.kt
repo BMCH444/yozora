@@ -31,7 +31,9 @@ object SmartDownloads {
     private const val WAITING = "yz_next_download"
     private val fetching = Mutex()
 
-    fun mayStart(context: Context) = !YozoraPrefs.downloadOnWifiOnly.isOn || !context.isUsingMobileData()
+    fun mayStart(context: Context) = !DownloadControl.onHold.value && hasRightNetwork(context)
+
+    fun hasRightNetwork(context: Context) = !YozoraPrefs.downloadOnWifiOnly.isOn || !context.isUsingMobileData()
 
     /** Called once for a downloaded episode, when almost all of it was watched. */
     fun onWatched(context: Context, episode: ExtractorUri) {
@@ -99,7 +101,7 @@ object SmartDownloads {
 
         @Synchronized
         fun update() {
-            val now = mayStart(context)
+            val now = hasRightNetwork(context)
             // This is called for every change of the signal
             if (now && allowed == true) return
             allowed = now

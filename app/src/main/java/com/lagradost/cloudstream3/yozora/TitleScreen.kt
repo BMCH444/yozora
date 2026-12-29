@@ -61,9 +61,7 @@ import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.services.SubscriptionWorkManager
 import com.lagradost.cloudstream3.ui.WatchType
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_DELETE_FILE
-import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_PAUSE_DOWNLOAD
 import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_PLAY_FILE
-import com.lagradost.cloudstream3.ui.download.DOWNLOAD_ACTION_RESUME_DOWNLOAD
 import com.lagradost.cloudstream3.ui.download.DownloadButtonSetup.handleDownloadClick
 import com.lagradost.cloudstream3.ui.download.DownloadClickEvent
 import com.lagradost.cloudstream3.ui.player.BasicLink
@@ -91,6 +89,7 @@ import com.lagradost.cloudstream3.utils.AppContextUtils.openBrowser
 import com.lagradost.cloudstream3.utils.BatteryOptimizationChecker.openBatteryOptimizationSettings
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import com.lagradost.cloudstream3.utils.downloader.DownloadObjects
+import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager
 import com.lagradost.cloudstream3.utils.downloader.VideoDownloadManager.DownloadType
 import com.lagradost.cloudstream3.utils.txt
 
@@ -133,14 +132,21 @@ fun TitleScreen(
 
     var sheet by remember { mutableStateOf<TitleSheet?>(null) }
     var held by remember { mutableStateOf<ResultEpisode?>(null) }
+    var picking by remember { mutableStateOf<List<ResultEpisode>?>(null) }
     var askDelete by remember { mutableStateOf<ResultEpisode?>(null) }
 
     fun play(episode: ResultEpisode) = model.handleAction(EpisodeClickEvent(ACTION_CLICK_DEFAULT, episode))
     fun tapDownload(episode: ResultEpisode, state: DownloadState) = when (state.type) {
         DownloadType.IsDone -> askDelete = episode
-        DownloadType.IsPaused -> handleDownloadClick(DownloadClickEvent(DOWNLOAD_ACTION_RESUME_DOWNLOAD, episode.asDownload()))
-        DownloadType.IsDownloading -> handleDownloadClick(DownloadClickEvent(DOWNLOAD_ACTION_PAUSE_DOWNLOAD, episode.asDownload()))
-        DownloadType.IsPending -> Unit
+        DownloadType.IsPaused -> when {
+            VideoDownloadManager.downloadStatus[episode.id] == DownloadType.IsPaused -> DownloadControl.resume(episode.id)
+            // Cut off some other day
+            DownloadControl.complete(context, episode.id) -> Unit
+            else -> onDownload(ACTION_DOWNLOAD_EPISODE, listOf(episode))
+        }
+        DownloadType.IsDownloading -> DownloadControl.pause(episode.id)
+        // It did not begin yet, so nothing is lost
+        DownloadType.IsPending -> DownloadControl.cancel(context, setOf(episode.id))
         else -> onDownload(ACTION_DOWNLOAD_EPISODE, listOf(episode))
     }
 
@@ -197,7 +203,8 @@ fun TitleScreen(
                                 ActionButton(
                                     if (state.type == DownloadType.IsDone) R.drawable.yz_check else R.drawable.yz_download,
                                     when (state.type) {
-                                        DownloadType.IsDownloading, DownloadType.IsPaused, DownloadType.IsPending ->
+                                        DownloadType.IsPending -> stringResource(R.string.yz_waiting)
+                                        DownloadType.IsDownloading, DownloadType.IsPaused ->
                                             "${(state.progress * 100).toInt()}%"
                                         else -> stringResource(R.string.download)
                                     }, Modifier.weight(1f), state.type != null
@@ -310,6 +317,12 @@ fun TitleScreen(
             Modifier.topInset().padding(horizontal = 16.dp, vertical = 10.dp)
         ) { activity.goBack() }
         CastButton(Modifier.align(Alignment.TopEnd).topInset().padding(horizontal = 16.dp, vertical = 10.dp))
+        picking?.let { all ->
+            EpisodePicker(all, episodes?.firstOrNull()?.season, { picking = null }) { chosen ->
+                picking = null
+                onDownload(ACTION_DOWNLOAD_EPISODE, chosen)
+            }
+        }
     }
 
     val data = (page as? Resource.Success)?.value
@@ -365,19 +378,18 @@ fun TitleScreen(
                 }
             } else {
                 val shown = episodes.orEmpty()
-                val unwatched = shown.filter { !it.isWatched }
+                SheetRow(
+                    stringResource(R.string.yz_pick_episodes), icon = R.drawable.yz_list, detail = stringResource(R.string.yz_pick_episodes_text)
+                ) {
+                    sheet = null
+                    picking = model.allEpisodes().ifEmpty { shown }
+                }
                 SheetRow(
                     stringResource(R.string.yz_download_all, shown.size), icon = R.drawable.yz_download,
                     detail = stringResource(R.string.yz_download_all_hint)
                 ) {
                     sheet = null
                     onDownload(ACTION_DOWNLOAD_EPISODE, shown)
-                }
-                if (unwatched.isNotEmpty() && unwatched.size < shown.size) SheetRow(
-                    stringResource(R.string.yz_download_unwatched, unwatched.size), icon = R.drawable.yz_download
-                ) {
-                    sheet = null
-                    onDownload(ACTION_DOWNLOAD_EPISODE, unwatched)
                 }
             }
         }

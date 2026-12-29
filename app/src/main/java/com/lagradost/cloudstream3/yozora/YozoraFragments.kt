@@ -133,7 +133,7 @@ class YozoraDownloadedEpisodesFragment : YozoraFragment() {
     }
 
     @Composable
-    override fun Content() = DownloadedEpisodesScreen(arguments?.getString("name").orEmpty(), model)
+    override fun Content() = DownloadedEpisodesScreen(arguments?.getString("name").orEmpty(), arguments?.getString("folder").orEmpty(), model)
 }
 
 /** Every option the engine has, for those who want them. */

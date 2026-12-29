@@ -81,8 +81,11 @@ import com.lagradost.cloudstream3.utils.DataStoreHelper
 import com.lagradost.cloudstream3.utils.SubtitleHelper.getNameNextToFlagEmoji
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import kotlinx.coroutines.delay
-
-private data class HomeRow(val name: String, val items: List<SearchResponse>, val hasNext: Boolean)
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.pluralStringResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private sealed interface HomeState {
     data object Loading : HomeState
@@ -99,14 +102,16 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
     val loaded by model.page.watch<_, HomeState>(HomeState.Loading) { page ->
         when (page) {
             is Resource.Success -> HomeState.Ready(page.value.values.map {
-                HomeRow(it.list.name, it.list.list.distinctBy { item -> item.url }, it.hasNext)
+                HomeRow(it.list.name, it.list.list.distinctBy { item -> item.url }, listOf(RowPart(null, it.list.name, it.hasNext)))
             }.filter { it.items.isNotEmpty() })
 
             is Resource.Failure -> HomeState.Failed(page.errorString)
             else -> HomeState.Loading
         }
     }
-    val previews by model.preview.watch<_, List<LoadResponse>?>(null) { preview ->
+    val mix = viewModel<HomeMix>(activity as ComponentActivity)
+    val allExtras by mix.sources.collectAsState()
+    val mainPreviews by model.preview.watch<_, List<LoadResponse>?>(null) { preview ->
         when (preview) {
             is Resource.Success -> preview.value.second.toList()
             is Resource.Failure -> emptyList()
@@ -121,26 +126,45 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
     var pickingSource by remember { mutableStateOf(false) }
     var openRow by rememberSaveable { mutableStateOf<String?>(null) }
     var held by remember { mutableStateOf<DataStoreHelper.ResumeWatchingResult?>(null) }
-    val browse = viewModel<BrowseModel>(activity as ComponentActivity)
+    val browse = viewModel<BrowseModel>(activity)
     var browsing by rememberSaveable { mutableStateOf<String?>(null) }
     val incognito by YozoraPrefs.incognito.flow.collectAsState()
     LaunchedEffect(Unit) { browse.forgetEmpty() }
     val open = { page: BrowsePage -> browsing = page.key }
     val hasSources = sourceName?.let { APIHolder.getApiFromNameNull(it)?.hasMainPage } == true
 
+    // The main source could be one of the others after it was changed somewhere else
+    val extras = remember(allExtras, sourceName) { allExtras.filter { it.name != sourceName } }
+    val previews = mainPreviews?.let { main -> (main + extras.flatMap { it.previews }).distinctBy { it.name } }
+
     // A new user should not have to pick a source by hand after adding the first one
     val firstSource = remember(loaded, sourceName) {
         if ((loaded as? HomeState.Ready)?.rows?.isEmpty() == true &&
             APIHolder.getApiFromNameNull(DataStoreHelper.currentHomePage)?.hasMainPage != true
-        ) context.filterProviderByPreferredMedia().firstOrNull()?.name else null
+        ) context.filterProviderByPreferredMedia().map { it.name }.let { all -> HomeSources.extra.firstOrNull { it in all } ?: all.firstOrNull() } else null
     }
     LaunchedEffect(firstSource) {
         firstSource?.let { model.loadAndCancel(it, forceReload = true, fromUI = true) }
     }
-    val state = if (firstSource != null) HomeState.Loading else loaded
+    val main = if (firstSource != null) HomeState.Loading else loaded
+    // Comparing all the titles takes too long for the thread that draws
+    val mixed by produceState(emptyList<HomeRow>(), main, extras) {
+        value = if (extras.isEmpty()) emptyList() else withContext(Dispatchers.Default) {
+            mixRows(listOf((main as? HomeState.Ready)?.rows.orEmpty()) + extras.map { it.rows })
+        }
+    }
+    val state = when {
+        extras.isEmpty() -> main
+        mixed.isNotEmpty() -> HomeState.Ready(mixed)
+        extras.any { it.loading || it.rows.isNotEmpty() } -> HomeState.Loading
+        else -> main
+    }
+    val expand = { row: HomeRow ->
+        row.parts.filter { it.hasNext }.forEach { if (it.source == null) model.expand(it.row) else mix.expand(it) }
+    }
 
     Page {
-        val refresh = { model.loadAndCancel(DataStoreHelper.currentHomePage, forceReload = true); model.reloadStored() }
+        val refresh = { model.loadAndCancel(DataStoreHelper.currentHomePage, forceReload = true); mix.reload(force = true); model.reloadStored() }
         PullToRefreshBox(isRefreshing = false, onRefresh = { refresh() }) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding) {
                 item(key = "hero") {
@@ -212,7 +236,7 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
                         }
                     } else items(current.rows, key = { "row " + it.name }) { row ->
                         SectionTitle(row.name) { openRow = row.name }
-                        PosterRow(row.items, onEnd = { if (row.hasNext) model.expand(row.name) })
+                        PosterRow(row.items, onEnd = { expand(row) })
                     }
                 }
             }
@@ -232,8 +256,10 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    val names = listOf(name) + extras.map { it.name }
                     Text(
-                        name, Modifier.widthIn(max = 200.dp), color = Color.White, fontSize = 14.sp,
+                        if (names.size > 2) pluralStringResource(R.plurals.yz_sources, names.size, names.size) else names.joinToString(" + "),
+                        Modifier.widthIn(max = 220.dp), color = Color.White, fontSize = 14.sp,
                         fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     YzIcon(R.drawable.yz_down, size = 18.dp, tint = Color.White)
@@ -252,16 +278,17 @@ fun HomeScreen(model: HomeViewModel, results: ResultViewModel2) {
         val row = (state as? HomeState.Ready)?.rows?.firstOrNull { it.name == openRow }
         if (row != null) {
             BackHandler { openRow = null }
-            PosterGridPage(row.name, row.items, onBack = { openRow = null }) {
-                if (row.hasNext) model.expand(row.name)
-            }
+            PosterGridPage(row.name, row.items, onBack = { openRow = null }) { expand(row) }
         }
         browsing?.let { BrowsePageScreen(BrowsePage(it), browse, { browsing = null }, { text -> activity.searchFor(text) }) }
     }
 
-    if (pickingSource) SourcePicker(sourceName, onClose = { pickingSource = false }) {
+    if (pickingSource) SourcePicker(listOfNotNull(sourceName) + extras.map { it.name }, onClose = { pickingSource = false }) { picked ->
         pickingSource = false
-        model.loadAndCancel(it, forceReload = true, fromUI = true)
+        // What is already on the screen does not have to load again
+        val first = sourceName?.takeIf { it in picked && picked.size > 1 } ?: picked.first()
+        mix.choose(picked - first)
+        if (first != sourceName || picked.size == 1) model.loadAndCancel(first, forceReload = true, fromUI = true)
     }
 
     held?.let { item ->
@@ -467,8 +494,9 @@ fun PosterGridPage(title: String, items: List<SearchResponse>, onBack: () -> Uni
     }
 }
 
+/** One source, or a few that show as if they were one. */
 @Composable
-private fun SourcePicker(current: String?, onClose: () -> Unit, onPick: (String) -> Unit) {
+private fun SourcePicker(current: List<String>, onClose: () -> Unit, onPick: (List<String>) -> Unit) {
     val context = LocalContext.current
     // The ones that do not answer are still there, only at the end
     val sources = remember {
@@ -476,12 +504,36 @@ private fun SourcePicker(current: String?, onClose: () -> Unit, onPick: (String)
             compareBy({ SourceHealth.of(it.name) == Health.Down }, { it.name.lowercase() })
         )
     }
-    Sheet(stringResource(R.string.yz_choose_source), onClose) {
+    var several by remember { mutableStateOf(current.size > 1) }
+    var picked by remember { mutableStateOf(current.filter { name -> sources.any { it.name == name } }) }
+    val full = picked.size >= HomeSources.MOST
+
+    Sheet(stringResource(R.string.yz_choose_source), onClose, bottom = {
+        if (several) MainButton(
+            if (picked.isEmpty()) stringResource(R.string.yz_pick_sources, HomeSources.MOST)
+            else pluralStringResource(R.plurals.yz_show_sources, picked.size, picked.size),
+            Modifier.fillMaxWidth().padding(24.dp, 12.dp), icon = null, enabled = picked.isNotEmpty()
+        ) { onPick(picked) }
+    }) {
+        if (sources.size > 1) Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Choice(stringResource(R.string.yz_one_source), !several) { several = false }
+            Choice(stringResource(R.string.yz_several_sources), several) { several = true }
+        }
+        if (several) Text(
+            stringResource(R.string.yz_several_sources_text, HomeSources.MOST), Modifier.padding(24.dp, 10.dp, 24.dp, 4.dp),
+            fontSize = 13.sp, color = mutedColor
+        )
         sources.forEach { source ->
-            SheetRow(source.name, detail = listOfNotNull(
-                getNameNextToFlagEmoji(source.lang), stringResource(R.string.yz_health_down).takeIf { SourceHealth.of(source.name) == Health.Down }
-            ).joinToString(" · "), selected = source.name == current) {
-                onPick(source.name)
+            val chosen = if (several) source.name in picked else current.size == 1 && source.name == current.first()
+            SheetRow(
+                source.name, Modifier.alpha(if (several && full && !chosen) 0.4f else 1f), detail = listOfNotNull(
+                    getNameNextToFlagEmoji(source.lang),
+                    stringResource(R.string.yz_health_down).takeIf { SourceHealth.of(source.name) == Health.Down }
+                ).joinToString(" · "), selected = chosen
+            ) {
+                if (!several) onPick(listOf(source.name))
+                else if (chosen) picked = picked - source.name
+                else if (!full) picked = picked + source.name
             }
         }
     }

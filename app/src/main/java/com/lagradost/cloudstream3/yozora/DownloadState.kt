@@ -26,7 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** [type] is null when there is no download. */
-data class DownloadState(val type: DownloadType?, val progress: Float = 0f)
+data class DownloadState(val type: DownloadType?, val progress: Float = 0f, val done: Long = 0, val total: Long = 0)
 
 private fun fraction(done: Long, total: Long) = if (total <= 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
 
@@ -41,8 +41,8 @@ fun downloadState(id: Int): State<DownloadState> {
         if (file != null && file.fileLength > 1024) {
             val progress = fraction(file.fileLength, file.totalBytes)
             val type = VideoDownloadManager.downloadStatus[id]
-                ?: if (progress >= 0.98f) DownloadType.IsDone else DownloadType.IsPaused
-            state.value = DownloadState(type, progress)
+                ?: if (progress >= COMPLETE) DownloadType.IsDone else DownloadType.IsPaused
+            state.value = DownloadState(type, progress, file.fileLength, file.totalBytes)
         }
     }
 
@@ -56,7 +56,7 @@ fun downloadState(id: Int): State<DownloadState> {
         }
         val onProgress: (Triple<Int, Long, Long>) -> Unit = { (which, done, total) ->
             if (which == id) state.value = DownloadState(
-                state.value.type ?: DownloadType.IsDownloading, fraction(done, total)
+                state.value.type ?: DownloadType.IsDownloading, fraction(done, total), done, total
             )
         }
         val onDelete: (Int) -> Unit = { if (it == id) state.value = DownloadState(null) }
@@ -82,8 +82,10 @@ fun DownloadButton(state: DownloadState, label: String, onClick: () -> Unit) {
         when (state.type) {
             null, DownloadType.IsFailed, DownloadType.IsStopped -> YzIcon(R.drawable.yz_download, tint = mutedColor)
             DownloadType.IsDone -> YzIcon(R.drawable.yz_check, tint = accentText)
+            // It did not begin yet
+            DownloadType.IsPending -> YzIcon(R.drawable.yz_clock, tint = accentText)
             else -> {
-                if (state.type == DownloadType.IsPending || (state.progress <= 0f && state.type == DownloadType.IsDownloading)) {
+                if (state.progress <= 0f && state.type == DownloadType.IsDownloading) {
                     CircularProgressIndicator(Modifier.size(30.dp), strokeWidth = 2.5.dp)
                 } else {
                     CircularProgressIndicator(
@@ -92,7 +94,7 @@ fun DownloadButton(state: DownloadState, label: String, onClick: () -> Unit) {
                     )
                 }
                 YzIcon(
-                    if (state.type == DownloadType.IsPaused) R.drawable.yz_download else R.drawable.yz_pause,
+                    if (state.type == DownloadType.IsPaused) R.drawable.yz_play else R.drawable.yz_pause,
                     size = 14.dp
                 )
             }

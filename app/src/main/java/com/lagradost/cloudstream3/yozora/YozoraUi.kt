@@ -359,14 +359,20 @@ fun fadeInto(color: Color) = Brush.verticalGradient(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Sheet(title: String?, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun Sheet(
+    title: String?,
+    onClose: () -> Unit,
+    /** Stays in sight while the rest is scrolled. */
+    bottom: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+        Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
             if (title != null) {
                 Text(
                     title, Modifier.padding(horizontal = 24.dp).padding(bottom = 10.dp),
@@ -375,6 +381,17 @@ fun Sheet(title: String?, onClose: () -> Unit, content: @Composable ColumnScope.
             }
             content()
         }
+        bottom()
+    }
+}
+
+/** Asks before something is lost. */
+@Composable
+fun ConfirmSheet(title: String, text: String?, button: String, onClose: () -> Unit, onYes: () -> Unit) = Sheet(title, onClose) {
+    if (text != null) Text(text, Modifier.padding(horizontal = 24.dp), fontSize = 15.sp, lineHeight = 22.sp, color = mutedColor)
+    MainButton(button, Modifier.fillMaxWidth().padding(24.dp, 18.dp, 24.dp, 6.dp), icon = R.drawable.yz_trash) {
+        onClose()
+        onYes()
     }
 }
 

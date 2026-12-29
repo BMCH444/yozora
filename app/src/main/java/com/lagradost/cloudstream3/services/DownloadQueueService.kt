@@ -216,7 +216,10 @@ class DownloadQueueService : Service() {
                     }
 
                     val maxDownloads = VideoDownloadManager.maxConcurrentDownloads(context)
-                    val currentInstanceCount = newInstances.size
+                    // A paused download does not keep the others waiting
+                    val currentInstanceCount = newInstances.count {
+                        VideoDownloadManager.downloadStatus[it.downloadQueueWrapper.id] != VideoDownloadManager.DownloadType.IsPaused
+                    }
 
                     val newDownloads = minOf(
                         // Cannot exceed the max downloads

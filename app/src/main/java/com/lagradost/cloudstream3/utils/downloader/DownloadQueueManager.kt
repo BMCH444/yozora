@@ -1,5 +1,11 @@
 package com.lagradost.cloudstream3.utils.downloader
 
+import android.os.Looper
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
+import kotlin.time.Duration.Companion.seconds
 import android.content.Context
 import android.util.Log
 import androidx.core.content.ContextCompat
@@ -79,7 +85,8 @@ object DownloadQueueManager {
                 (resumeQueue + localQueue).distinctBy { it.id }.toTypedArray()
             }
 
-            // Once added to the queue they can be safely removed
+            // Once the queue is saved they can be safely removed. The app could close at any moment.
+            setKey(QUEUE_KEY, newQueue)
             removeKeys(KEY_RESUME_IN_QUEUE)
 
             // Make sure the download buttons display a pending status
@@ -88,6 +95,17 @@ object DownloadQueueManager {
             }
 
             if (newQueue.any()) {
+                // Android closes the app when a service it asked for does not begin in a few seconds, and on a slow
+                // phone the first screen takes longer than that. So wait until the main thread has nothing to do.
+                delay(2.seconds)
+                withTimeoutOrNull(30.seconds) {
+                    suspendCancellableCoroutine { waiting ->
+                        Looper.getMainLooper().queue.addIdleHandler {
+                            if (waiting.isActive) waiting.resume(Unit)
+                            false
+                        }
+                    }
+                }
                 startQueueService(context)
             }
         }
